@@ -1,0 +1,82 @@
+{
+  "title": "The lighthouse signal",
+  "fps": 24,
+  "duration": 8,
+  "scenes": [
+    {
+      "type": "corridor",
+      "start": 0,
+      "end": 2.5,
+      "mode": "dark",
+      "theme": "room",
+      "red": 0,
+      "doorLight": true,
+      "cam": {
+        "z": [
+          1,
+          1.08
+        ],
+        "o": [
+          540,
+          900
+        ]
+      }
+    },
+    {
+      "type": "note",
+      "start": 2.5,
+      "end": 5.1,
+      "lines": [
+        { "t": "IF IT BLINKS", "size": 72 },
+        { "t": "KEEP THE DOOR", "size": 68 },
+        { "t": "SHUT.", "c": "#b2272c", "u": 1, "uw": 240 }
+      ],
+      "cam": {
+        "z": [
+          1,
+          1.05
+        ],
+        "o": [
+          540,
+          1000
+        ]
+      }
+    },
+    {
+      "type": "door",
+      "start": 5.1,
+      "end": 8,
+      "faceAt": 1.5,
+      "cam": {
+        "z": [
+          1,
+          1.12
+        ],
+        "o": [
+          540,
+          1000
+        ]
+      }
+    }
+  ],
+  "subs": [
+    {
+      "at": 0.22,
+      "end": 2.42,
+      "text": "The lighthouse is empty."
+    },
+    {
+      "at": 2.75,
+      "end": 4.95,
+      "text": "Someone left you a warning."
+    },
+    {
+      "at": 5.35,
+      "end": 7.95,
+      "text": "Then something looked back.",
+      "color": "#ffe287"
+    }
+  ],
+  "hud": [],
+  "cards": []
+}

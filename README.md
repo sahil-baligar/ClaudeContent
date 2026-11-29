@@ -6,6 +6,7 @@ Use the code here and render on your own machine, or use the same tools for free
 | Tool | What it makes | Status |
 |---|---|---|
 | [`map-stories/`](map-stories/) | Zoom-in / zoom-out map animations that tell a historic story (routes, battles, years, cards, narration) | v0.1 |
+| [`storyshorts/`](storyshorts/) | Original 9:16 suspense shorts from a local JSON timeline | v0.1 |
 
 ## Folder layout (every tool follows it)
 
