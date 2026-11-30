@@ -225,12 +225,6 @@ def mix_audio(spec, tl, out_wav):
 
         for idx, sh in enumerate(tl["shots"]):
             s0, e0 = sh["start"], sh["end"]
-            if sh["role"] in ("cut", "recap"):
-                ln = int(0.11 * SR)
-                env = np.exp(-np.linspace(0.0, 5.5, ln))
-                burst = (rng.randn(ln).astype(np.float32) - 0.0) * env * 0.045
-                i0 = max(0, int(s0 * SR))
-                fx[i0:i0 + ln] += burst[:max(0, min(ln, n - i0))]
             if sh["role"] == "menu" and idx == 0:
                 st = get_sting("menu")
                 fx[:min(n, len(st))] += st[:min(n, len(st))]

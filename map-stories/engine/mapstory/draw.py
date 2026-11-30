@@ -173,11 +173,13 @@ def icon(d, kind, x, y, s, col, halo):
         d.polygon([(x - s * 0.15, y + s * 0.5), (x, y), (x + s * 0.15, y + s * 0.5)], fill=halo)
 
 
-def place_label(ov, st, S, pos, name, kind, a, side='r', note=None, pulse=None, taken=None):
+def place_label(ov, st, S, pos, name, kind, a, side='r', note=None, pulse=None, taken=None, card_boxes=None, draw_icon=True):
     if pos is None or a <= 0.01:
         return
     d = ImageDraw.Draw(ov)
     x, y = pos
+    if card_boxes and any((cb[0] - 14 * S) <= x <= (cb[2] + 14 * S) and (cb[1] - 14 * S) <= y <= (cb[3] + 14 * S) for cb in card_boxes):
+        return
     halo = rgba(st.paper, 0.9 * a) if st.kind == 'vector' and sum(st.paper) > 300 else rgba((10, 8, 6), 0.8 * a)
     col = rgba(st.ink if st.kind == 'vector' else (245, 240, 228), a)
     if kind == 'region':
@@ -219,39 +221,45 @@ def place_label(ov, st, S, pos, name, kind, a, side='r', note=None, pulse=None, 
         return
     portrait = ov.height > ov.width
     sz_i = 22 * S * (1.35 if portrait else 1.0)
-    if pulse is not None and kind != 'region':      # a soft ring keeps every labelled place alive during holds
-        ph = pulse % 1.4 / 1.4
-        r = sz_i * (0.6 + 1.75 * ph)
-        d.ellipse([x - r, y - r, x + r, y + r], outline=rgba(st.accent, a * 0.75 * (1 - ph)), width=max(2, int(3 * S)))
-    icon(d, kind if kind != 'region' else 'dot', x, y, sz_i, col if kind != 'battle' else rgba(st.accent, a), halo)
+    if draw_icon:
+        if pulse is not None and kind != 'region':
+            ph = pulse % 1.4 / 1.4
+            r = sz_i * (0.6 + 1.75 * ph)
+            d.ellipse([x - r, y - r, x + r, y + r], outline=rgba(st.accent, a * 0.75 * (1 - ph)), width=max(2, int(3 * S)))
+        icon(d, kind if kind != 'region' else 'dot', x, y, sz_i, col if kind != 'battle' else rgba(st.accent, a), halo)
     wt = None if st.label_font in ('Fell', 'Playfair') else 600
     base = 48 * S if wt is None else 44 * S
     txt = name if st.label_font == 'Fell' else name.upper()
     size = phone_size(st.label_font, base, ov.height, ov.width, LABEL_CAP, wt)
     while size > base and text_w(txt, font(st.label_font, size, wt), 1.5 * S) > ov.width * 0.62:
-        size *= 0.92                                   # long names shrink to fit, never below the landscape size
+        size *= 0.92
     f = font(st.label_font, size, wt)
     off = 26 * S * (size / base) ** 0.5
     tw = text_w(txt, f, 1.5 * S)
-    if side == 'r' and x + off + tw > ov.width - 16 * S:      # flip so the label stays on screen
+    if side == 'r' and x + off + tw > ov.width - 16 * S:
         side = 'l'
     elif side == 'l' and x - off - tw < 16 * S:
         side = 'r'
     def box(sd, dy):
         x0 = x + off if sd == 'r' else x - off - tw
-        return (x0, y + dy - size * 0.6, x0 + tw, y + dy + size * (1.6 if note else 0.6))
+        return (x0 - 4 * S, y + dy - size * 0.62, x0 + tw + 4 * S, y + dy + size * (1.62 if note else 0.62))
+    def fits_screen(sd, dy):
+        b = box(sd, dy)
+        return b[0] >= 12 * S and b[2] <= ov.width - 12 * S and b[1] >= 12 * S and b[3] <= ov.height - 12 * S
     def hits(b):
         return any(not (b[2] < o[0] or b[0] > o[2] or b[3] < o[1] or b[1] > o[3]) for o in (taken or []))
-    dy = 0.0
-    if taken is not None and hits(box(side, 0)):       # avoid other labels: flip side, then nudge down/up
-        other = 'l' if side == 'r' else 'r'
-        ok_other = (x - off - tw > 16 * S) if other == 'l' else (x + off + tw < ov.width - 16 * S)
-        if ok_other and not hits(box(other, 0)):
-            side = other
-        else:
-            for cand in (size * 1.15, -size * 1.15, size * 2.2):
-                if not hits(box(side, cand)):
-                    dy = cand; break
+    chosen = None
+    other = 'l' if side == 'r' else 'r'
+    for sd, dy_cand in [(side, 0.0), (other, 0.0),
+                        (side, size * 1.18), (side, -size * 1.18),
+                        (other, size * 1.18), (other, -size * 1.18),
+                        (side, size * 2.25), (side, -size * 2.25)]:
+        if fits_screen(sd, dy_cand) and not hits(box(sd, dy_cand)):
+            chosen = (sd, dy_cand)
+            break
+    if chosen is None:
+        return
+    side, dy = chosen
     if taken is not None:
         taken.append(box(side, dy))
     tx = x + off if side == 'r' else x - off
@@ -607,26 +615,30 @@ def stamp(st, S, text, rot=-8, seed=0):
 def end_card(ov, st, S, L, lines, credit, a):
     if a <= 0.01:
         return
-    d = ImageDraw.Draw(ov)
     W, H = ov.size
-    veil = Image.new('RGBA', (W, H), rgba(st.paper if sum(st.paper) > 300 else (0, 0, 0), 0.97 * a))
+    veil_a = min(1.0, a * 1.65)
+    txt_a = min(1.0, max(0.0, (a - 0.30) / 0.70))
+    veil = Image.new('RGBA', (W, H), rgba(st.paper if sum(st.paper) > 300 else (0, 0, 0), veil_a))
     ov.alpha_composite(veil)
+    if txt_a <= 0.01:
+        return
+    d = ImageDraw.Draw(ov)
     col = st.ink if sum(st.paper) > 300 else (240, 236, 226)
     cy = H * 0.38
     f1 = font(st.ui_font, 26 * S, 600)
-    spaced(d, (W / 2, cy - 80 * S), 'SOURCES', f1, rgba(st.accent, a), 8 * S)
+    spaced(d, (W / 2, cy - 80 * S), 'SOURCES', f1, rgba(st.accent, txt_a), 8 * S)
     fb = font(st.ui_font, 26 * S, 400)
     y = cy - 28 * S
     for ln in lines[:6]:
         for wln in wrap(ln, fb, W * 0.86):
-            d.text((W / 2, y), wln, font=fb, fill=rgba(col, a), anchor='mm')
+            d.text((W / 2, y), wln, font=fb, fill=rgba(col, txt_a), anchor='mm')
             y += 38 * S
     y += 32 * S
     for cln in wrap(credit, font(st.ui_font, 23 * S, 400), W * 0.86):
-        d.text((W / 2, y), cln, font=font(st.ui_font, 23 * S, 400), fill=rgba(st.muted, a), anchor='mm')
+        d.text((W / 2, y), cln, font=font(st.ui_font, 23 * S, 400), fill=rgba(st.muted, txt_a), anchor='mm')
         y += 32 * S
     fm = font(st.title_font, 46 * S) if st.title_font in ('Playfair', 'Fell') else font(st.title_font, 46 * S, 600)
-    d.text((W / 2, y + 48 * S), 'made with rrender.ai', font=fm, fill=rgba(col, a), anchor='mm')
+    d.text((W / 2, y + 48 * S), 'made with rrender.ai', font=fm, fill=rgba(col, txt_a), anchor='mm')
 
 
 # ---------------------------------------------------------------- route heads (drawn on a cv2 RGBA layer)

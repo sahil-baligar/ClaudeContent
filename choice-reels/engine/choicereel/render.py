@@ -130,7 +130,7 @@ def encode_video(spec, tl, wav_path, out_mp4, crf=20):
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
         "-i", wav_path,
         "-map", "0:v:0", "-map", "1:a:0",
-        "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-maxrate", "4500k", "-bufsize", "9000k", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4,
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)

@@ -152,9 +152,10 @@ class Renderer:
     def _overlays(self, ov, cam, t):
         s, tl, st, S, L = self.s, self.tl, self.st, self.S, self.L
         W, H = self.W, self.H
-        end_a = float(np.clip((t - tl['body_end'] - 0.15) / 0.42, 0, 1))
-        # Pre-compute active cards & stamps so map labels avoid colliding with cards, and sort primary cities/battles ahead of context/region
+        end_a = float(np.clip((t - tl['body_end']) / 0.36, 0, 1))
+        # Pre-compute active cards & stamps so map labels avoid colliding with cards, and reserve all visible city/battle markers first
         taken = []
+        card_boxes = []
         active_cards = []
         for c in tl['cards']:
             k, a = D.pop(t, c['t0'], c['t1'])
@@ -175,18 +176,40 @@ class Renderer:
             cx = (W - 70 * S - spr.width / 2) if side == 'right' else ((70 * S + spr.width / 2) if side == 'left' else W / 2)
             cy = H * spec.get('y', fy if tl['aspect'] == '16:9' else 0.67)
             active_cards.append((spr, cx, cy, k, a, spec.get('rot', -1.2 if side != 'left' else 1.2)))
-            taken.append((cx - spr.width * 0.48, cy - spr.height * 0.48, cx + spr.width * 0.48, cy + spr.height * 0.48))
-        # place labels (primary cities/battles/capitals first, then region/context so secondary labels yield cleanly)
+            cb = (cx - spr.width * 0.50, cy - spr.height * 0.50, cx + spr.width * 0.50, cy + spr.height * 0.50)
+            card_boxes.append(cb)
+            taken.append(cb)
+        # First pass: draw & reserve primary marker icons so no neighbour's text lands on top of a city dot
         lbl_order = sorted(tl['labels'].items(), key=lambda kv: 1 if s['places'][kv[0]].get('kind') in ('context', 'region') else 0)
+        vis_primary = []
+        d_ov = Image.ImageDraw.Draw(ov) if hasattr(Image, 'ImageDraw') else __import__('PIL.ImageDraw', fromlist=['Draw']).Draw(ov)
+        portrait_asp = H > W
+        sz_i = 22 * S * (1.35 if portrait_asp else 1.0)
         for lid, ws in lbl_order:
             a = window_alpha(ws, t, 0.3, 0.35) * (1 - end_a)
-            if a <= 0:
+            if a <= 0.01:
                 continue
             p = s['places'][lid]
+            kind = p.get('kind', 'city')
             pos = cam.pt(p['lat'], p['lon'])
-            if pos and -50 < pos[0] < W + 50 and -50 < pos[1] < H + 50:
-                D.place_label(ov, st, S, pos, p['name'], p.get('kind', 'city'), a, p.get('side', 'r'), p.get('note'),
-                              pulse=t + (sum(map(ord, lid)) % 7) * 0.23, taken=taken)
+            if not (pos and -50 < pos[0] < W + 50 and -50 < pos[1] < H + 50):
+                continue
+            x, y = pos
+            if any((cb[0] - 14 * S) <= x <= (cb[2] + 14 * S) and (cb[1] - 14 * S) <= y <= (cb[3] + 14 * S) for cb in card_boxes):
+                continue
+            if kind not in ('context', 'region'):
+                halo = D.rgba(st.paper, 0.9 * a) if st.kind == 'vector' and sum(st.paper) > 300 else D.rgba((10, 8, 6), 0.8 * a)
+                col = D.rgba(st.ink if st.kind == 'vector' else (245, 240, 228), a)
+                pulse = t + (sum(map(ord, lid)) % 7) * 0.23
+                ph = pulse % 1.4 / 1.4
+                r_p = sz_i * (0.6 + 1.75 * ph)
+                d_ov.ellipse([x - r_p, y - r_p, x + r_p, y + r_p], outline=D.rgba(st.accent, a * 0.75 * (1 - ph)), width=max(2, int(3 * S)))
+                D.icon(d_ov, kind, x, y, sz_i, col if kind != 'battle' else D.rgba(st.accent, a), halo)
+                taken.append((x - sz_i * 0.85, y - sz_i * 0.85, x + sz_i * 0.85, y + sz_i * 0.85))
+            vis_primary.append((lid, p, pos, a))
+        for lid, p, pos, a in vis_primary:
+            D.place_label(ov, st, S, pos, p['name'], p.get('kind', 'city'), a, p.get('side', 'r'), p.get('note'),
+                          pulse=None, taken=taken, card_boxes=card_boxes, draw_icon=False)
         # header
         for h in tl['headers']:
             D.header(ov, st, S, L, h['kicker'], h['title'], t, h['t0'], h['t1'])
@@ -250,7 +273,8 @@ class Renderer:
                 x = abs(t - k['fs'])
                 if x < 0.12:
                     out = (out * (0.3 + 0.7 * x / 0.12)).astype(np.uint8)
-        fo = float(np.clip((self.tl['end'] - t) / 0.5, 0, 1))
-        if fo < 1:
-            out = (out * fo).astype(np.uint8)
+        if sum(self.st.paper) <= 300:
+            fo = float(np.clip((self.tl['end'] - t) / 0.5, 0, 1))
+            if fo < 1:
+                out = (out * fo).astype(np.uint8)
         return out

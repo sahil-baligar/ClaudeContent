@@ -16,7 +16,7 @@
     "speed": 1.08,
     "credit": "Kokoro-82M TTS, voice am_fenrir (Apache-2.0)"
   },
-  "sfx": "synth",
+  "sfx": false,
   "music": null,
   "options": [
     {

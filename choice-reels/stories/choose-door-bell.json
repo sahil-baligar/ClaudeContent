@@ -16,7 +16,7 @@
     "speed": 1.08,
     "credit": "Kokoro-82M TTS, voice am_fenrir (Apache-2.0)"
   },
-  "sfx": "synth",
+  "sfx": false,
   "music": null,
   "options": [
     {
@@ -48,7 +48,7 @@
     {
       "id": "m0",
       "role": "menu",
-      "text": "Choose a door. You must stay inside until the six A M bell. No switching.",
+      "text": "Choose a door. You must stay inside until the 6 AM bell. No switching.",
       "overlay": {
         "head": "Choose a door",
         "sub": "Stay until the 6 AM bell"
@@ -112,7 +112,7 @@
       "role": "cut",
       "option": 1,
       "scene": "assets/choose-door-bell/o2c3.jpg",
-      "text": "At three A M every walkway lamp cuts out except Room Nine, and heavy footsteps climb the stairs. Not safe.",
+      "text": "At 3 AM every walkway lamp cuts out except Room Nine, and heavy footsteps climb the stairs. Not safe.",
       "stamp": "DANGEROUS"
     },
     {

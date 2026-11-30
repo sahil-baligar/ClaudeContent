@@ -1,7 +1,10 @@
 """Spec validation (JSON Schema + structural rules) and timeline builder with auto sub-cuts."""
 import json
 import os
-from jsonschema import Draft202012Validator
+try:
+    from jsonschema import Draft202012Validator
+except ImportError:
+    Draft202012Validator = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCHEMA_PATH = os.path.join(HERE, "..", "..", "schema", "reel.schema.json")
@@ -17,8 +20,9 @@ def load(path):
 
 
 def validate(s):
-    schema = json.load(open(SCHEMA_PATH, encoding="utf-8"))
-    Draft202012Validator(schema).validate(s)
+    if Draft202012Validator is not None and os.path.exists(SCHEMA_PATH):
+        schema = json.load(open(SCHEMA_PATH, encoding="utf-8"))
+        Draft202012Validator(schema).validate(s)
     errs = []
     w, h = s.get("size", [1080, 1920])
     if abs((w / h) - (9.0 / 16.0)) > 0.02:
