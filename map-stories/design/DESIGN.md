@@ -9,7 +9,7 @@ and `engine/mapstory/draw.py`). The files in this folder are exports of that cod
 | `type_<style>.png` | type specimen per style: title, labels, captions, hand notes |
 | `styles/<style>_16x9.png`, `_9x16.png` | a full style frame per style and aspect |
 | `styles/<style>_title.png` | the opening globe with the title cartouche |
-| `cards/<style>_<kind>.png` | stat, fact, quote and portrait cards, and the rubber stamp |
+| `cards/<style>_<kind>.png` | stat, fact, quote, portrait and chart cards, and the rubber stamp |
 | `icons/*.svg` | place markers (city, capital, battle, port, camp, x) and route heads (arrow, army, ship, plane) |
 
 ## Principles

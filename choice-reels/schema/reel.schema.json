@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sahil-baligar/ClaudeContent/choice-reels/schema/reel.schema.json",
+  "title": "Choice reel spec",
+  "description": "One 9:16 choice reel = one JSON file. Four options (doors or planets), three cuts per option (entrance -> clue -> outcome stamp), framed by an animated 2x2 menu and recap board.",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "title",
+    "options",
+    "beats"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Slug; output files are <id>.mp4, <id>_cover.jpg, <id>_contact.jpg"
+    },
+    "kind": {
+      "enum": [
+        "doors",
+        "planets"
+      ],
+      "default": "doors"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "style": {
+      "enum": [
+        "standard",
+        "lowpixel"
+      ],
+      "default": "standard",
+      "description": "standard = full-res liminal CRT; lowpixel = 360x640 4x4 Bayer-dithered palette quantised look upscaled with nearest-neighbour"
+    },
+    "crt": {
+      "enum": [
+        "subtle",
+        "standard",
+        "strong",
+        "off"
+      ],
+      "default": "standard"
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 12,
+      "maximum": 60,
+      "default": 24
+    },
+    "size": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        1080,
+        1920
+      ]
+    },
+    "tail": {
+      "type": "number",
+      "default": 1.2,
+      "description": "Hold after the final recap line in seconds"
+    },
+    "voice": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "enum": [
+            "kokoro",
+            "piper",
+            "command",
+            "files",
+            "none"
+          ],
+          "default": "none"
+        },
+        "model": {
+          "type": "string",
+          "description": "Folder for Kokoro model files or path/name for Piper .onnx (also checked via CHOICEREEL_VOICES)"
+        },
+        "speaker": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "default": 1.05
+        },
+        "command": {
+          "type": "string",
+          "description": "engine=command: CLI with {text} and {out} placeholders writing a WAV"
+        },
+        "credit": {
+          "type": "string"
+        }
+      }
+    },
+    "sfx": {
+      "oneOf": [
+        {
+          "enum": [
+            "synth",
+            false
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "dir"
+          ],
+          "properties": {
+            "dir": {
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "default": "synth",
+      "description": "synth = built-in analog tape static + cut bursts + tier stings; false = voice only; {dir} = your own licensed WAV/MP3 samples"
+    },
+    "music": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "default": null,
+      "description": "Optional CC0/licensed music hook. Default null (no background music). When used, supply distinct tracks per option or tier so the music switches on every option.",
+      "properties": {
+        "menu": {
+          "type": "string"
+        },
+        "by_tier": {
+          "type": "object",
+          "properties": {
+            "SAFE": { "type": "string" },
+            "STORY": { "type": "string" },
+            "MEDIUM": { "type": "string" },
+            "DANGEROUS": { "type": "string" }
+          }
+        },
+        "gain_db": {
+          "type": "number",
+          "default": -10.0
+        },
+        "credit": {
+          "type": "string"
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "tier"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "SAFE",
+              "STORY",
+              "MEDIUM",
+              "DANGEROUS"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "Short recap label (defaults to tier)"
+          },
+          "music": {
+            "type": "string",
+            "description": "Optional CC0/licensed track path for this specific option (switches at the option boundary)"
+          },
+          "music_ss": {
+            "type": "number",
+            "default": 0.0
+          }
+        }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 14,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "menu",
+              "cut",
+              "recap"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "audio": {
+            "type": "string",
+            "description": "voice.engine=files: local recording for this beat"
+          },
+          "option": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "scene": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Built-in procedural kit spec 'kit:<name>:<variant>:<seed>' or relative image path"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kit"
+                ],
+                "properties": {
+                  "kit": { "type": "string" },
+                  "variant": {
+                    "enum": [
+                      "wide",
+                      "detail",
+                      "outcome"
+                    ],
+                    "default": "wide"
+                  },
+                  "seed": {
+                    "type": "integer",
+                    "default": 1
+                  }
+                }
+              }
+            ]
+          },
+          "overlay": {
+            "type": "object",
+            "properties": {
+              "head": { "type": "string" },
+              "sub": { "type": "string" }
+            }
+          },
+          "card": {
+            "type": "object",
+            "required": [
+              "small",
+              "big"
+            ],
+            "properties": {
+              "small": { "type": "string" },
+              "big": { "type": "string" }
+            }
+          },
+          "stamp": {
+            "enum": [
+              "SAFE",
+              "STORY",
+              "MEDIUM",
+              "DANGEROUS"
+            ]
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

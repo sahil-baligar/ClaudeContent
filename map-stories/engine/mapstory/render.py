@@ -12,8 +12,8 @@ from .world import World, Rays
 LAYOUT = {
     '16:9': dict(header_y=92, header_w=900, year_xy=(64, 96), cap_y=1080 - 104, cap_size=62, title_y=430,
                  card_xy=('right', 0.50), stamp_xy=(0.5, 0.66)),
-    '9:16': dict(header_y=250, header_w=880, year_xy=(64, 110), cap_y=1560, cap_size=66, title_y=700,
-                 card_xy=('center', 0.665), stamp_xy=(0.5, 0.50)),
+    '9:16': dict(header_y=250, header_w=880, year_xy=(64, 110), cap_y=1675, cap_size=66, title_y=700,
+                 card_xy=('center', 0.60), stamp_xy=(0.5, 0.50)),
     '1:1': dict(header_y=96, header_w=820, year_xy=(56, 96), cap_y=960, cap_size=60, title_y=430,
                 card_xy=('center', 0.66), stamp_xy=(0.5, 0.5)),
     '4:5': dict(header_y=120, header_w=860, year_xy=(56, 110), cap_y=1190, cap_size=62, title_y=520,
@@ -40,13 +40,19 @@ class Renderer:
         for rid, r in tl['routes'].items():
             self.routes[rid] = dict(r, pts=np.array(r['pts']), cum=np.array(r['cum']))
         self.hl_masks = {}
+        self.hl_meta = {}
         areas = spec.get('areas', {})
         for key in tl['hl']:
             if key in areas:
-                poly = np.array([[p[1], p[0]] for p in areas[key]['polygon']], np.float32)
+                aobj = areas[key]
+                poly = np.array([[p[1], p[0]] for p in aobj['polygon']], np.float32)
                 self.hl_masks[key] = self.world.area_mips('area:' + key, [poly])
+                col = self.st.route_color(aobj['color']) if 'color' in aobj else None
+                line = self.st.route_color(aobj['line']) if 'line' in aobj else col
+                self.hl_meta[key] = (col, line, aobj.get('alpha'))
             else:
                 self.hl_masks[key] = self.world.area_mips(key, self.world.country_rings(key))
+                self.hl_meta[key] = (None, None, None)
         self.card_cache = {}
         yy, xx = np.mgrid[0:self.H, 0:self.W].astype(np.float32)
         vr = np.sqrt(((xx - self.W / 2) / (self.W * 0.72)) ** 2 + ((yy - self.H / 2) / (self.H * 0.72)) ** 2)
@@ -78,7 +84,7 @@ class Renderer:
         small = Cam(lat, lon, d, tilt, int(W * self.ms), int(H * self.ms), oy=self.tl['oy'] * self.ms)
         rays = Rays(small)
         t = self._t
-        hls = [(self.hl_masks[k], window_alpha(ws, t)) for k, ws in self.tl['hl'].items()]
+        hls = [(self.hl_masks[k], window_alpha(ws, t), *self.hl_meta[k]) for k, ws in self.tl['hl'].items()]
         img = render_base(rays, self.world, self.st, [h for h in hls if h[1] > 0], self.tl['map']['graticule'])
         img = cv2.resize(img, (W, H), interpolation=cv2.INTER_CUBIC)
         cam = Cam(lat, lon, d, tilt, W, H, oy=self.tl['oy'])
@@ -92,12 +98,12 @@ class Renderer:
                 cv2.polylines(lay, [np.round(p * 4).astype(np.int32) for p in pl], False, 255, max(1, int(1.6 * self.S)), cv2.LINE_AA, shift=2)
                 a = (lay.astype(np.float32) / 255 * st.border_a * bk)[..., None]
                 img += (np.array(st.border, np.float32) / 255 - img) * a
-        rk = float(np.clip((0.9 - d) / 0.4, 0, 1))
+        rk = float(np.clip((1.85 - d) / 0.65, 0, 1))
         if rk > 0 and st.kind == 'vector' and self.tl['map']['rivers']:
             lay[:] = 0
             pl = self.world.screen_lines(cam, 'rivers')
             if pl:
-                cv2.polylines(lay, [np.round(p * 4).astype(np.int32) for p in pl], False, 255, max(1, int(2.4 * self.S)), cv2.LINE_AA, shift=2)
+                cv2.polylines(lay, [np.round(p * 4).astype(np.int32) for p in pl], False, 255, max(1, int(2.8 * self.S)), cv2.LINE_AA, shift=2)
                 a = (lay.astype(np.float32) / 255 * st.river_a * rk)[..., None]
                 img += (np.array(st.river, np.float32) / 255 - img) * a
         return img, cam
@@ -146,10 +152,33 @@ class Renderer:
     def _overlays(self, ov, cam, t):
         s, tl, st, S, L = self.s, self.tl, self.st, self.S, self.L
         W, H = self.W, self.H
-        end_a = float(np.clip((t - tl['body_end'] - 0.9) / 0.6, 0, 1))
-        # place labels (greedy collision avoidance in label order)
+        end_a = float(np.clip((t - tl['body_end'] - 0.15) / 0.42, 0, 1))
+        # Pre-compute active cards & stamps so map labels avoid colliding with cards, and sort primary cities/battles ahead of context/region
         taken = []
-        for lid, ws in tl['labels'].items():
+        active_cards = []
+        for c in tl['cards']:
+            k, a = D.pop(t, c['t0'], c['t1'])
+            if a <= 0:
+                continue
+            spec = c['spec']
+            ckind = spec.get('kind', 'fact')
+            tlc = t - c['t0']
+            if (ckind == 'stat' and tlc < 1.6) or (ckind == 'chart' and spec.get('series') and tlc < 1.9) or (ckind in ('portrait', 'chart') and spec.get('image') and tlc < 5.2):
+                spr = D.card(st, S, self._abs(spec), tlc)
+            else:
+                key = id(c)
+                if key not in self.card_cache:
+                    self.card_cache[key] = D.card(st, S, self._abs(spec), 5.5)
+                spr = self.card_cache[key]
+            side, fy = L['card_xy']
+            side = spec.get('side', side if tl['aspect'] == '16:9' else 'center')
+            cx = (W - 70 * S - spr.width / 2) if side == 'right' else ((70 * S + spr.width / 2) if side == 'left' else W / 2)
+            cy = H * spec.get('y', fy if tl['aspect'] == '16:9' else 0.67)
+            active_cards.append((spr, cx, cy, k, a, spec.get('rot', -1.2 if side != 'left' else 1.2)))
+            taken.append((cx - spr.width * 0.48, cy - spr.height * 0.48, cx + spr.width * 0.48, cy + spr.height * 0.48))
+        # place labels (primary cities/battles/capitals first, then region/context so secondary labels yield cleanly)
+        lbl_order = sorted(tl['labels'].items(), key=lambda kv: 1 if s['places'][kv[0]].get('kind') in ('context', 'region') else 0)
+        for lid, ws in lbl_order:
             a = window_alpha(ws, t, 0.3, 0.35) * (1 - end_a)
             if a <= 0:
                 continue
@@ -173,27 +202,8 @@ class Renderer:
             else:
                 D.year_badge(ov, st, S, L, cur['text'], ya * min(1, (t - ys[0]['t']) / 0.4))
         # cards
-        for c in tl['cards']:
-            k, a = D.pop(t, c['t0'], c['t1'])
-            if a <= 0:
-                continue
-            spec = c['spec']
-            if spec.get('kind') == 'stat' and t - c['t0'] < 1.6:
-                spr = D.card(st, S, self._abs(spec), t - c['t0'])
-            else:
-                key = id(c)
-                if key not in self.card_cache:
-                    self.card_cache[key] = D.card(st, S, self._abs(spec))
-                spr = self.card_cache[key]
-            side, fy = L['card_xy']
-            side = spec.get('side', side if tl['aspect'] == '16:9' else 'center')
-            if side == 'right':
-                cx = W - 70 * S - spr.width / 2
-            elif side == 'left':
-                cx = 70 * S + spr.width / 2
-            else:
-                cx = W / 2
-            D.paste(ov, spr, cx, H * spec.get('y', fy), k, a, spec.get('rot', -1.2 if side != 'left' else 1.2))
+        for spr, cx, cy, k, a, rot in active_cards:
+            D.paste(ov, spr, cx, cy, k, a, rot)
         # stamps
         for i, sp in enumerate(tl['stamps']):
             sc, a = D.slam(t, sp['t0'], sp['t1'])

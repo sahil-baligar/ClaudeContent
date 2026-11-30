@@ -13,18 +13,21 @@ def f(rgb):
 
 
 STYLES = {
-    # DEFAULT. Light mode: true-white land and paper, pale blue sea with ripple lines, ink coast, red routes
+    # DEFAULT. Light mode: crisp white paper/ground, cool-slate relief land (no warm cream), pale blue sea, ink coast
     'light': dict(
-        kind='vector', bg=(255, 255, 255), glow=(205, 215, 225),
-        sea=(228, 236, 242), sea_deep=(214, 226, 236), land=(255, 255, 255), land_var=0.0, river=(150, 182, 208), river_a=0.85,
-        coast=(28, 32, 38), coast_a=0.9, ripple=(150, 172, 190), ripple_a=0.3, ripple_n=3,
-        grat=(176, 186, 196), grat_a=0.28, grat_step=15, border=(165, 170, 178), border_a=0.55,
-        hl_fill=(232, 70, 50), hl_fill_a=0.16, hl_line=(214, 48, 34),
-        ink=(17, 17, 17), paper=(255, 255, 255), accent=(214, 40, 30), accent2=(24, 90, 180), muted=(108, 114, 122),
+        kind='vector', bg=(255, 255, 255), glow=(196, 212, 228),
+        sea=(214, 229, 242), sea_deep=(192, 214, 234), land=(239, 243, 248), land_inland=(230, 236, 243),
+        land_var=0.028, land_contour=(194, 204, 216), land_contour_a=0.22,
+        river=(112, 158, 198), river_a=0.92,
+        coast=(26, 32, 40), coast_a=0.92, coast_wash=(204, 216, 228), coast_wash_a=0.35,
+        ripple=(138, 166, 190), ripple_a=0.34, ripple_n=3,
+        grat=(162, 175, 190), grat_a=0.34, grat_step=15, border=(152, 160, 172), border_a=0.55,
+        hl_fill=(232, 70, 50), hl_fill_a=0.14, hl_line=(214, 48, 34),
+        ink=(17, 17, 17), paper=(255, 255, 255), accent=(214, 40, 30), accent2=(24, 90, 180), muted=(96, 104, 116),
         routes=[(214, 40, 30), (17, 17, 17), (24, 90, 180), (232, 140, 20)],
         title_font='Playfair', label_font='Oswald', ui_font='Oswald', hand_font='Caveat',
         cap_fg=(255, 255, 255), cap_hl=(255, 92, 72), cap_stroke=(0, 0, 0),
-        vignette=0.0, grain=0.0, limb=0.10),
+        vignette=0.06, grain=0.0, limb=0.12),
     # 1500s-1800s: sepia chart paper, ink coast, ripple lines on the sea, rhumb graticule
     'antique': dict(
         kind='vector', bg=(58, 44, 32), glow=(236, 200, 140),
@@ -119,8 +122,20 @@ def render_base(rays, world, st, highlights=(), graticule=True):
         D = rays.sample([world.coast_distance()], 0)
         deep = np.clip(D / 5.0, 0, 1)[..., None]
         sea = f(st.sea) * (1 - deep) + f(st.sea_deep) * deep
-        sea = sea * (1 + 0.012 * n[..., None])
-        lnd = f(st.land) * (1 + st.land_var * n[..., None])
+        sea = sea * (1 + 0.014 * n[..., None])
+        lnd = f(st.land)
+        if getattr(st, 'land_inland', None) is not None:
+            LD = rays.sample([world.land_distance()], 0)
+            inland = np.clip(LD / 4.5, 0, 1)[..., None]
+            lnd = lnd * (1 - inland) + f(st.land_inland) * inland
+            if getattr(st, 'coast_wash_a', 0) > 0:
+                cw = np.clip(1.0 - LD / max(0.35, deg_px * 26.0), 0, 1) * land
+                lnd = lnd + (f(st.coast_wash) - lnd) * (cw * st.coast_wash_a)[..., None]
+        lnd = lnd * (1 + st.land_var * n[..., None])
+        if getattr(st, 'land_contour_a', 0) > 0:
+            n_lo = geo_noise(rays, cells_per_screen=2.6)
+            ct = contour_lines(n_lo * 1.4, 0.85) * land
+            lnd = lnd + (f(st.land_contour) - lnd) * (ct * st.land_contour_a)[..., None]
         col = sea * (1 - land[..., None]) + lnd * land[..., None]
         if st.ripple_a > 0:
             sp = deg_px * 11.0
@@ -131,21 +146,32 @@ def render_base(rays, world, st, highlights=(), graticule=True):
                 a = (rip * st.ripple_a * fade)[..., None]
                 col += (f(st.ripple) - col) * a
         if st.grat_a > 0 and graticule:
-            latd = np.degrees(rays.lat) / st.grat_step; lond = np.degrees(rays.lon) / st.grat_step
-            g = np.maximum(contour_lines(latd, 0.8), contour_lines(lond, 0.8))
+            step_deg = 5.0 if deg_px * rays.H < 18.0 else (2.0 if deg_px * rays.H < 7.0 else st.grat_step)
+            if deg_px * rays.H < 7.0:
+                step_deg = 2.0
+            elif deg_px * rays.H < 20.0:
+                step_deg = 5.0
+            else:
+                step_deg = st.grat_step
+            latd = np.degrees(rays.lat) / step_deg; lond = np.degrees(rays.lon) / step_deg
+            g = np.maximum(contour_lines(latd, 0.85), contour_lines(lond, 0.85))
             a = (g * st.grat_a)[..., None]
             col += (f(st.grat) - col) * a
         a = (coast * st.coast_a)[..., None]
         col += (f(st.coast) - col) * a
-    for mm, k in highlights:
+    for item in highlights:
+        mm, k = item[0], item[1]
+        hcol = item[2] if len(item) > 2 and item[2] is not None else st.hl_fill
+        hline = item[3] if len(item) > 3 and item[3] is not None else st.hl_line
+        ha = item[4] if len(item) > 4 and item[4] is not None else st.hl_fill_a
         if k <= 0.001:
             continue
         A = rays.sample(mm, 0)
         step, line = crisp(A)
-        a = (step * st.hl_fill_a * k)[..., None]
-        col += (f(st.hl_fill) - col) * a
-        a = (np.clip(line * 1.3, 0, 1) * k)[..., None]
-        col += (f(st.hl_line) - col) * a
+        a = (step * ha * k)[..., None]
+        col += (f(hcol) - col) * a
+        a = (np.clip(line * 1.3, 0, 1) * k * 0.75)[..., None]
+        col += (f(hline) - col) * a
     col *= (1 - st.limb + st.limb * np.sqrt(rays.ndv))[..., None]
     hit = rays.hit[..., None]
     col -= f(st.bg); col *= hit; col += f(st.bg)

@@ -37,8 +37,11 @@ There are no OpenStreetMap tiles here. If you add OSM-derived tiles, credit
 - No music is included. If you use the music hook, use CC0 or licensed tracks and set `music.credit`.
 
 ## Images
-- No photographs are included. Portrait cards show a monogram unless you supply a public-domain or licensed image.
-  Credit it in the spec's `sources`.
+- Portrait and chart cards in `stories/assets/napoleon-1812/` are **Public Domain** works sourced from Wikimedia Commons:
+  - `napoleon_1812.jpg`: Jacques-Louis David, *The Emperor Napoleon in His Study at the Tuileries* (1812), National Gallery of Art, Public Domain (`File:Jacques-Louis David - The Emperor Napoleon in His Study at the Tuileries - Google Art Project.jpg`).
+  - `borodino_1812.jpg`: Louis-François Lejeune, *Battle of Borodino, 7 September 1812* (1822), Public Domain (`File:Battle of Borodino 1812.png`).
+  - `minard_1869.jpg`: Charles Joseph Minard, *Carte figurative des pertes successives en hommes de l'Armée Française dans la campagne de Russie 1812–1813* (Paris, 20 November 1869), Public Domain (`File:Minard.png`).
+- Portrait cards show a monogram when no `image` is supplied. Credit any image you add in the spec's `sources` and `card.credit`.
 
 ## Facts
 The example stories cite their sources in each spec (`sources`) and on the end card. Routes and zone outlines are

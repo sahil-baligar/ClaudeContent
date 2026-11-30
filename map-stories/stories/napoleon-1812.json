@@ -22,6 +22,38 @@
     "rivers": true,
     "graticule": true
   },
+  "areas": {
+    "french_staging": {
+      "name": "French-allied frontier, 1812",
+      "color": "#245ab4",
+      "line": "#1c4894",
+      "alpha": 0.11,
+      "polygon": [
+        [55.9, 19.5],
+        [55.2, 23.85],
+        [53.9, 23.8],
+        [52.1, 23.6],
+        [50.4, 23.9],
+        [50.2, 18.8],
+        [53.5, 17.8]
+      ]
+    },
+    "russian_frontier": {
+      "name": "Western Russian Empire, 1812",
+      "color": "#d6281e",
+      "line": "#b4241a",
+      "alpha": 0.075,
+      "polygon": [
+        [59.8, 24.0],
+        [60.2, 41.5],
+        [51.5, 41.5],
+        [50.5, 24.1],
+        [53.9, 23.95],
+        [55.3, 23.95],
+        [57.5, 24.2]
+      ]
+    }
+  },
   "places": {
     "kovno": {
       "name": "Kovno",
@@ -34,7 +66,8 @@
       "name": "Vilna",
       "lat": 54.687,
       "lon": 25.28,
-      "kind": "city"
+      "kind": "city",
+      "side": "l"
     },
     "vitebsk": {
       "name": "Vitebsk",
@@ -78,8 +111,40 @@
     "russia": {
       "name": "Russian Empire",
       "lat": 56.6,
-      "lon": 33.5,
+      "lon": 31.2,
       "kind": "region"
+    },
+    "warsaw": {
+      "name": "Warsaw",
+      "lat": 52.23,
+      "lon": 21.01,
+      "kind": "context",
+      "side": "l"
+    },
+    "riga": {
+      "name": "Riga",
+      "lat": 56.95,
+      "lon": 24.11,
+      "kind": "context",
+      "side": "l"
+    },
+    "minsk": {
+      "name": "Minsk",
+      "lat": 53.9,
+      "lon": 27.56,
+      "kind": "context"
+    },
+    "kiev": {
+      "name": "Kiev",
+      "lat": 50.45,
+      "lon": 30.52,
+      "kind": "context"
+    },
+    "stpetersburg": {
+      "name": "St. Petersburg",
+      "lat": 59.93,
+      "lon": 30.34,
+      "kind": "context"
     }
   },
   "routes": {
@@ -157,16 +222,25 @@
         "kicker": "June 1812",
         "title": "The Crossing"
       },
+      "highlight": [
+        "french_staging",
+        "russian_frontier"
+      ],
       "labels": [
-        "kovno"
+        "kovno",
+        "warsaw",
+        "riga"
       ],
       "card": {
-        "kind": "stat",
-        "kicker": "Minard's count",
-        "value": 422000,
-        "from": 0,
-        "label": "soldiers cross into Russia",
-        "at": 0.3
+        "kind": "portrait",
+        "kicker": "422,000 men at the Neman",
+        "name": "Napoleon Bonaparte",
+        "role": "Emperor of the French, 1812",
+        "image": "assets/napoleon-1812/napoleon_1812.jpg",
+        "focus_y": 0.18,
+        "aspect": 0.68,
+        "credit": "Jacques-Louis David, 1812 (Public Domain)",
+        "at": 0.22
       }
     },
     {
@@ -183,18 +257,31 @@
         "kicker": "Summer 1812",
         "title": "The Long Road East"
       },
+      "highlight": [
+        "russian_frontier"
+      ],
       "labels": [
         "kovno",
         "vilna",
         "vitebsk",
-        "russia"
+        "russia",
+        "minsk",
+        "riga"
       ],
       "draw": [
         {
           "route": "advance",
           "to": 0.45
         }
-      ]
+      ],
+      "card": {
+        "kind": "stat",
+        "kicker": "Minard's count",
+        "value": 422000,
+        "from": 0,
+        "label": "soldiers cross the Neman into Russia",
+        "at": 0.18
+      }
     },
     {
       "vo": "In August, the two sides finally clash at Smolensk. The city burns, and the Russians retreat again.",
@@ -207,9 +294,13 @@
         "kicker": "August 1812",
         "title": "Smolensk"
       },
+      "highlight": [
+        "russian_frontier"
+      ],
       "labels": [
         "smolensk",
-        "vitebsk"
+        "vitebsk",
+        "minsk"
       ],
       "stamp": {
         "text": "Smolensk burns",
@@ -237,6 +328,9 @@
         "kicker": "7 September 1812",
         "title": "Borodino"
       },
+      "highlight": [
+        "russian_frontier"
+      ],
       "labels": [
         "borodino",
         "moscow"
@@ -247,10 +341,16 @@
           "to": 0.88
         }
       ],
-      "stamp": {
-        "text": "Borodino",
-        "at": 0.55,
-        "rot": 6
+      "card": {
+        "kind": "portrait",
+        "kicker": "7 September 1812",
+        "title": "Battle of Borodino",
+        "body": "Over 70,000 casualties in a single day on the road to Moscow.",
+        "image": "assets/napoleon-1812/borodino_1812.jpg",
+        "focus_y": 0.45,
+        "aspect": 0.58,
+        "credit": "Louis-François Lejeune, 1822 (Public Domain)",
+        "at": 0.22
       }
     },
     {
@@ -264,8 +364,12 @@
         "kicker": "14 September 1812",
         "title": "Moscow"
       },
+      "highlight": [
+        "russian_frontier"
+      ],
       "labels": [
-        "moscow"
+        "moscow",
+        "borodino"
       ],
       "draw": [
         {
@@ -279,7 +383,7 @@
         "value": 100000,
         "from": 422000,
         "label": "soldiers are left when they reach Moscow",
-        "at": 0.25
+        "at": 0.22
       },
       "stamp": {
         "text": "Moscow burns",
@@ -302,6 +406,9 @@
         "kicker": "19 October 1812",
         "title": "The Retreat"
       },
+      "highlight": [
+        "russian_frontier"
+      ],
       "labels": [
         "moscow",
         "maloyaroslavets"
@@ -326,15 +433,37 @@
         "kicker": "November 1812",
         "title": "Winter"
       },
+      "highlight": [
+        "russian_frontier"
+      ],
       "labels": [
-        "smolensk"
+        "smolensk",
+        "minsk"
       ],
       "draw": [
         {
           "route": "retreat",
           "to": 0.6
         }
-      ]
+      ],
+      "card": {
+        "kind": "chart",
+        "kicker": "Minard's 1869 data",
+        "title": "Strength & Winter Frost",
+        "series": [
+          { "label": "Neman", "value": 422000, "phase": "advance" },
+          { "label": "Moscow", "value": 100000, "phase": "advance" },
+          { "label": "Smolensk", "value": 37000, "phase": "retreat" },
+          { "label": "Berezina", "value": 28000, "phase": "retreat" }
+        ],
+        "temps": [
+          { "label": "Oct", "c": 0 },
+          { "label": "9 Nov", "c": -11 },
+          { "label": "14 Nov", "c": -26 },
+          { "label": "6 Dec", "c": -37 }
+        ],
+        "at": 0.18
+      }
     },
     {
       "vo": "At the Berezina river, engineers stand in freezing water for hours to build two bridges, so the survivors can cross.",
@@ -347,8 +476,12 @@
         "kicker": "Late November 1812",
         "title": "The Berezina"
       },
+      "highlight": [
+        "russian_frontier"
+      ],
       "labels": [
-        "berezina"
+        "berezina",
+        "minsk"
       ],
       "draw": [
         {
@@ -379,9 +512,14 @@
         "kicker": "December 1812",
         "title": "The Neman"
       },
+      "highlight": [
+        "french_staging",
+        "russian_frontier"
+      ],
       "labels": [
         "kovno",
-        "vilna"
+        "vilna",
+        "warsaw"
       ],
       "draw": [
         {
@@ -394,8 +532,8 @@
         "kicker": "Minard's count",
         "value": 10000,
         "from": 422000,
-        "label": "soldiers make it back",
-        "at": 0.3
+        "label": "soldiers make it back across the Neman",
+        "at": 0.25
       }
     },
     {
@@ -416,8 +554,20 @@
       },
       "labels": [
         "kovno",
-        "moscow"
-      ]
+        "moscow",
+        "stpetersburg",
+        "kiev"
+      ],
+      "card": {
+        "kind": "chart",
+        "kicker": "Paris, 20 November 1869",
+        "title": "Minard's Carte Figurative",
+        "image": "assets/napoleon-1812/minard_1869.jpg",
+        "aspect": 0.48,
+        "fit": "contain",
+        "credit": "Charles Joseph Minard, 1869 (Public Domain)",
+        "at": 0.16
+      }
     }
   ],
   "sources": [
@@ -436,7 +586,11 @@
     {
       "title": "Wikipedia: Battle of Berezina",
       "url": "https://en.wikipedia.org/wiki/Battle_of_Berezina"
+    },
+    {
+      "title": "Paintings & 1869 chart: J.-L. David (1812), L.-F. Lejeune (1822), C. J. Minard (1869) — Public Domain via Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Minard.png"
     }
   ],
-  "notes": "Figures 422,000 / 100,000 / 10,000 are the numbers written on Minard's 1869 chart (historians' estimates vary). Routes are schematic, through the towns named on the chart. Rendered voice-only (\"sfx\": false); set \"sfx\": \"synth\" for the built-in effects."
+  "notes": "Figures 422,000 / 100,000 / 37,000 / 28,000 / 10,000 and winter temperatures (converted from Minard's Réaumur scale: 0, -9, -21, -30 °R = 0, -11, -26, -37 °C) are the numbers written on Minard's 1869 chart (historians' estimates vary). Routes and 1812 staging polygons are schematic illustrations. Rendered voice-only (\"sfx\": false); set \"sfx\": \"synth\" for the built-in effects."
 }

@@ -110,6 +110,21 @@ class World:
             self._masks['dist'] = d.astype(np.float32)
         return self._masks['dist']
 
+    def land_distance(self):
+        """distance inland from the nearest coast/lake in degrees (land side only), 4096 px equirect, capped at 10 deg"""
+        if 'ldist' not in self._masks:
+            fn = os.path.join(CACHE, 'landdist_4096.npy')
+            if os.path.exists(fn):
+                d = np.load(fn)
+            else:
+                m = cv2.resize(self.land_mips()[0], (4096, 2048), interpolation=cv2.INTER_AREA)
+                lnd = (m >= 128).astype(np.uint8)
+                d = cv2.distanceTransform(lnd, cv2.DIST_L2, 5) * (360.0 / 4096)
+                d = np.minimum(d, 10.0).astype(np.float16)
+                tmp = fn + f'.{os.getpid()}.tmp.npy'; np.save(tmp, d); os.replace(tmp, fn)
+            self._masks['ldist'] = d.astype(np.float32)
+        return self._masks['ldist']
+
     def area_mips(self, key, rings_lonlat):
         """mask for a highlighted country (key = Natural Earth ADMIN name) or a custom polygon"""
         if key not in self._masks:

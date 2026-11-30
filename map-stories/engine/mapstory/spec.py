@@ -9,7 +9,7 @@ import numpy as np
 from .geo import ll2v, v2ll, angle, slerp, ease, eout, route_points, cum_length, zoom_distance, frame_points, fit_distance
 
 ASPECTS = {'16:9': (1920, 1080), '9:16': (1080, 1920), '1:1': (1080, 1080), '4:5': (1080, 1350)}
-LEAD, TAIL, OUTRO = 0.12, 0.33, 4.0     # lead + tail <= 0.5 s keeps voice gaps tight
+LEAD, TAIL, OUTRO = 0.12, 0.30, 1.95    # lead + tail <= 0.45 s keeps voice gaps tight; compact 1.95 s sources outro
 
 
 def load(path):
@@ -148,8 +148,8 @@ def build(s, aspect, vo):
             zr = abs(math.log(tg[2] / prev['to'][2]))
             fly = 0.0 if move == 'cut' else min(max(0.9, 0.7 + 1.1 * a + 0.3 * zr), cam.get('fly_max', 3.0),
                                                  (bt['end'] - bt['start']) * 0.7)
-            k = dict(fs=fs, fly=fly, frm=None, to=tg, move=move, hop=cam.get('hop', 0.9), push=cam.get('push', 0.08),
-                     route=cam.get('route'), drift=cam.get('drift', 1.0), i=i)
+            k = dict(fs=fs, fly=fly, frm=None, to=tg, move=move, hop=cam.get('hop', 0.9), push=cam.get('push', 0.12),
+                     route=cam.get('route'), drift=cam.get('drift', 1.25), i=i)
         keys.append(k); prev = k
         bt['arrive'] = k['fs'] + k['fly']
 
@@ -163,7 +163,7 @@ def build(s, aspect, vo):
     lat, lon, d = frame_points(pts, W, H, 1.25)
     if d > zoom_distance('globe', W, H):        # the story spans the planet: end on a plain globe, not a pole
         lat, lon, d = max(-25.0, min(45.0, keys[-1]['to'][0])), keys[-1]['to'][1], zoom_distance('globe', W, H)
-    keys.append(dict(fs=body_end - 0.2, fly=2.2, frm=None, to=[lat, lon, d * 1.1, 10], move='fly', hop=0.3, push=0.04))
+    keys.append(dict(fs=body_end - 0.2, fly=1.7, frm=None, to=[lat, lon, d * 1.1, 10], move='fly', hop=0.3, push=0.06))
 
     # ---- per-beat overlays
     hl_win, lab_win, hdr, years, cards, stamps, draws = {}, {}, [], [], [], [], []
@@ -259,17 +259,17 @@ def route_point_at(r, p):
 
 
 def _hold(k, tl, t, t_next):
-    """a held shot is never static: constant-speed drift across about 16% of the view plus a slow push-in"""
+    """a held shot is never static: constant-speed drift across the view plus a continuous push-in"""
     lat, lon, d, tilt = k['to']
     if k['move'] == 'follow' and k.get('route'):
         r = tl['routes'][k['route']]
         lat, lon = route_point_at(r, max(route_progress(r, t), 0.002))
     u = max(0.0, t - k['fs'] - k['fly'])               # seconds into the hold, linear so the camera never stops
     view = math.degrees(d * math.tan(math.radians(20)) * min(1.0, tl['W'] / tl['H']))   # half-width of the view, deg
-    drift = k.get('drift', 1.0) * 0.045 * view * u      # ~4.5% of the half-view per second
+    drift = k.get('drift', 1.25) * 0.062 * view * u     # ~6.2% of the half-view per second
     sgn = -1 if (k.get('i', 0) % 2) else 1             # alternate drift direction per beat
-    return [lat + 0.25 * drift * sgn, lon + drift / max(0.3, math.cos(math.radians(lat))),
-            d * max(0.6, 1 - k['push'] * min(1.0, u / 6.0)), tilt]
+    return [lat + 0.28 * drift * sgn, lon + drift / max(0.3, math.cos(math.radians(lat))),
+            d * max(0.55, 1 - k['push'] * min(1.0, u / 4.8)), tilt]
 
 
 def camera(tl, t):

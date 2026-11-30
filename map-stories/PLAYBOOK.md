@@ -80,8 +80,8 @@ Give every beat **one** main device and at most two small ones:
 - `draw`: animate a route to a progress value (`"to": 0.5`). Split one journey over several beats.
   `width: [start, end]` tapers the line. That is Minard's trick: width = people.
 - `card`: `stat` (a number counting up or down), `fact` (kicker, title, one short sentence),
-  `quote` (under 140 characters, from a source), `portrait` (only with a public-domain or licensed `image`;
-  without one it shows a monogram).
+  `quote` (under 140 characters, from a source), `portrait` (with a public-domain or licensed `image` and `credit`;
+  without one it shows a monogram), or `chart` (animated `series` bars + optional `temps` sparkline, or an archival chart `image`).
 - `stamp`: one or two words slammed on at the dramatic moment ("Moscow burns"). Use 2-3 per video at most.
 - `highlight`: fill a country or area while it matters.
 

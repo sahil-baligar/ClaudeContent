@@ -174,7 +174,8 @@
               "camp",
               "x",
               "dot",
-              "region"
+              "region",
+              "context"
             ],
             "default": "city"
           },
@@ -205,6 +206,21 @@
         "properties": {
           "name": {
             "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              { "type": "integer" },
+              { "type": "string" }
+            ]
+          },
+          "line": {
+            "oneOf": [
+              { "type": "integer" },
+              { "type": "string" }
+            ]
+          },
+          "alpha": {
+            "type": "number"
           },
           "polygon": {
             "type": "array",
@@ -553,7 +569,8 @@
             "fact",
             "stat",
             "quote",
-            "portrait"
+            "portrait",
+            "chart"
           ],
           "default": "fact"
         },
@@ -602,7 +619,62 @@
         },
         "image": {
           "type": "string",
-          "description": "portrait: path to a public-domain / licensed image; put its credit in sources"
+          "description": "portrait or chart: path to a public-domain / licensed image; put its credit in sources"
+        },
+        "tone": {
+          "enum": [
+            "color",
+            "duotone"
+          ],
+          "default": "color"
+        },
+        "fit": {
+          "enum": [
+            "cover",
+            "contain"
+          ]
+        },
+        "focus_y": {
+          "type": "number"
+        },
+        "aspect": {
+          "type": "number"
+        },
+        "credit": {
+          "type": "string"
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": { "type": "string" },
+              "value": { "type": "number" },
+              "phase": {
+                "enum": [
+                  "advance",
+                  "retreat"
+                ]
+              }
+            }
+          }
+        },
+        "temps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "c"
+            ],
+            "properties": {
+              "label": { "type": "string" },
+              "c": { "type": "number" }
+            }
+          }
         },
         "side": {
           "enum": [

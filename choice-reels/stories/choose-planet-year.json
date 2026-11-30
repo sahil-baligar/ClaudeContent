@@ -1,0 +1,181 @@
+{
+  "id": "choose-planet-year",
+  "kind": "planets",
+  "title": "Choose a planet: Live here for one year",
+  "style": "lowpixel",
+  "crt": "strong",
+  "fps": 24,
+  "size": [
+    1080,
+    1920
+  ],
+  "tail": 1.2,
+  "voice": {
+    "engine": "kokoro",
+    "speaker": "am_fenrir",
+    "speed": 1.08,
+    "credit": "Kokoro-82M TTS, voice am_fenrir (Apache-2.0)"
+  },
+  "sfx": "synth",
+  "music": null,
+  "options": [
+    {
+      "key": "amber_grass",
+      "name": "Amber Grass World",
+      "tier": "SAFE",
+      "label": "Golden Meadow"
+    },
+    {
+      "key": "ice_rings",
+      "name": "Ringed Glacier Moon",
+      "tier": "DANGEROUS",
+      "label": "Night Freeze"
+    },
+    {
+      "key": "biolum_forest",
+      "name": "Lantern Spore World",
+      "tier": "STORY",
+      "label": "Beacon Home"
+    },
+    {
+      "key": "monolith_fog",
+      "name": "Grey Monolith Basin",
+      "tier": "DANGEROUS",
+      "label": "Gravity Shift"
+    }
+  ],
+  "beats": [
+    {
+      "id": "m0",
+      "role": "menu",
+      "text": "Choose a planet. Your pod lands for one full year. No rescue ship comes early.",
+      "overlay": {
+        "head": "Choose a planet",
+        "sub": "Stay for one full year"
+      }
+    },
+    {
+      "id": "m1",
+      "role": "menu",
+      "text": "Pick one through four before touchdown.",
+      "overlay": {
+        "head": "Choose a planet",
+        "sub": "Pick 01 to 04 now"
+      }
+    },
+    {
+      "id": "o1c1",
+      "role": "cut",
+      "option": 0,
+      "scene": "assets/choose-planet-year/o1c1.jpg",
+      "text": "Planet one. Amber Grass World. Twin warm moons hang over endless golden hills and calm streams.",
+      "card": {
+        "small": "Planet 1",
+        "big": "Amber Grass World"
+      }
+    },
+    {
+      "id": "o1c2",
+      "role": "cut",
+      "option": 0,
+      "scene": "assets/choose-planet-year/o1c2.jpg",
+      "text": "Your solar shelter sits beside clean spring water and orchard trees that fruit every week."
+    },
+    {
+      "id": "o1c3",
+      "role": "cut",
+      "option": 0,
+      "scene": "assets/choose-planet-year/o1c3.jpg",
+      "text": "The air stays mild all year. When the pickup ship arrives, you almost ask to stay. Safe.",
+      "stamp": "SAFE"
+    },
+    {
+      "id": "o2c1",
+      "role": "cut",
+      "option": 1,
+      "scene": "assets/choose-planet-year/o2c1.jpg",
+      "text": "Planet two. Ringed Glacier Moon. Giant ice rings light the horizon brighter than daylight.",
+      "card": {
+        "small": "Planet 2",
+        "big": "Ringed Glacier Moon"
+      }
+    },
+    {
+      "id": "o2c2",
+      "role": "cut",
+      "option": 1,
+      "scene": "assets/choose-planet-year/o2c2.jpg",
+      "text": "Thermal vents warm your dome at noon, and the view from the ridge looks unreal."
+    },
+    {
+      "id": "o2c3",
+      "role": "cut",
+      "option": 1,
+      "scene": "assets/choose-planet-year/o2c3.jpg",
+      "text": "Then the gas giant eclipses the sun for forty days straight, and the vents freeze solid. Not safe.",
+      "stamp": "DANGEROUS"
+    },
+    {
+      "id": "o3c1",
+      "role": "cut",
+      "option": 2,
+      "scene": "assets/choose-planet-year/o3c1.jpg",
+      "text": "Planet three. Lantern Spore World. Towering teal canopies glow every time the wind blows.",
+      "card": {
+        "small": "Planet 3",
+        "big": "Lantern Spore World"
+      }
+    },
+    {
+      "id": "o3c2",
+      "role": "cut",
+      "option": 2,
+      "scene": "assets/choose-planet-year/o3c2.jpg",
+      "text": "An old rover from a forgotten survey mission still blinks beside a working radio dish."
+    },
+    {
+      "id": "o3c3",
+      "role": "cut",
+      "option": 2,
+      "scene": "assets/choose-planet-year/o3c3.jpg",
+      "text": "You repair its battery, map the valley together, and bring the little rover home with you.",
+      "stamp": "STORY"
+    },
+    {
+      "id": "o4c1",
+      "role": "cut",
+      "option": 3,
+      "scene": "assets/choose-planet-year/o4c1.jpg",
+      "text": "Planet four. Grey Monolith Basin. Silent basalt towers rise through a low silver mist.",
+      "card": {
+        "small": "Planet 4",
+        "big": "Grey Monolith Basin"
+      }
+    },
+    {
+      "id": "o4c2",
+      "role": "cut",
+      "option": 3,
+      "scene": "assets/choose-planet-year/o4c2.jpg",
+      "text": "Compass needles spin in slow circles whenever you step inside the stone shadow."
+    },
+    {
+      "id": "o4c3",
+      "role": "cut",
+      "option": 3,
+      "scene": "assets/choose-planet-year/o4c3.jpg",
+      "text": "At midnight the stones hum in unison and gravity reverses across the basin. Not safe.",
+      "stamp": "DANGEROUS"
+    },
+    {
+      "id": "r0",
+      "role": "recap",
+      "text": "Which planet did you pick? Leave your number below.",
+      "overlay": {
+        "head": "Did you survive?",
+        "sub": "Comment your planet 01-04"
+      }
+    }
+  ],
+  "notes": "Low-pixel style: 360x640 ordered 4x4 Bayer dither + 14-level RGB quantisation from headless Blender Cycles planet kits, nearest-neighbour upscaled to 1080x1920 with strong CRT scanlines."
+}

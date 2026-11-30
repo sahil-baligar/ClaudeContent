@@ -39,7 +39,7 @@ def palettes():
                 x += 72
         y += 100
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="{y + 20}" viewBox="0 0 1360 {y + 20}">' \
-          f'<rect width="100%" height="100%" fill="#fbf8f1"/>{"".join(rows)}</svg>'
+          f'<rect width="100%" height="100%" fill="#ffffff"/>{"".join(rows)}</svg>'
     open(os.path.join(OUT, 'palettes.svg'), 'w', encoding='utf8').write(svg)
 
 
@@ -76,7 +76,15 @@ def cards():
         ('stat', {'kind': 'stat', 'kicker': "Minard's count", 'value': 422000, 'label': 'soldiers cross into Russia'}),
         ('fact', {'kind': 'fact', 'kicker': '26-29 November 1812', 'title': "Eble's bridges", 'body': 'Pontoon engineers work in the icy river to build two bridges.'}),
         ('quote', {'kind': 'quote', 'quote': 'Short sentences. One idea per card.', 'by': 'the house rule'}),
-        ('portrait', {'kind': 'portrait', 'name': 'Ferdinand Magellan', 'role': 'Captain-general'}),
+        ('portrait', {'kind': 'portrait', 'name': 'Napoleon Bonaparte', 'role': 'Emperor, 1812',
+                      'image': os.path.join(ROOT, 'stories', 'assets', 'napoleon-1812', 'napoleon_1812.jpg'),
+                      'credit': 'J.-L. David, 1812 (Public Domain)'}),
+        ('chart', {'kind': 'chart', 'kicker': "Minard's 1869 data", 'title': 'Grande Armée & Frost',
+                   'series': [{'label': 'Neman', 'value': 422000, 'phase': 'advance'},
+                              {'label': 'Moscow', 'value': 100000, 'phase': 'advance'},
+                              {'label': 'Berezina', 'value': 28000, 'phase': 'retreat'},
+                              {'label': 'Return', 'value': 10000, 'phase': 'retreat'}],
+                   'temps': [{'c': 0}, {'c': -11}, {'c': -26}, {'c': -37}]}),
     ]
     for sname in ('light', 'antique', 'atlas', 'warroom'):
         st = Style(sname)

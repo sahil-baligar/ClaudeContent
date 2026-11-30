@@ -1,8 +1,10 @@
 # render output and caches (rebuilt automatically)
 out/
+**/out/
 **/engine/data/cache/
 **/engine/voices/
 __pycache__/
+**/__pycache__/
 *.pyc
 # never commit secrets or local config
 .env
@@ -10,5 +12,10 @@ __pycache__/
 *.local.json
 # scratch
 Delete/
+**/Delete/
+*.gate*
+**/*.gate*
+.gate-history.json
+**/.gate-history.json
 .DS_Store
 Thumbs.db

@@ -1,0 +1,21 @@
+id,kind,style,title,rule,seed
+choose-door-night-shift,doors,standard,Choose a door: Survive the night shift,Hold your post until 6 AM,101
+choose-door-last-bell,doors,standard,Choose a door: Leave before the third chime,Find the open exit before the third chime,102
+choose-door-blackout,doors,standard,Choose a door: One flashlight battery,Your flashlight has twenty minutes left,103
+choose-door-elevator,doors,standard,Choose a door: Where the elevator stops,The doors open once per floor,104
+choose-door-keycard,doors,standard,Choose a door: One green keycard,Only one door opens from the inside,105
+choose-door-rainstorm,doors,standard,Choose a door: Wait out the midnight storm,Stay dry until sunrise,106
+choose-door-basement,doors,standard,Choose a door: Below the mall concourse,Follow the yellow floor arrows,107
+choose-door-campus,doors,standard,Choose a door: Empty university hall,Finals week after midnight,108
+choose-door-ferry,doors,standard,Choose a door: Below deck on the night ferry,Crossing takes four hours,109
+choose-door-archive,doors,standard,Choose a door: Sub-basement archive,Do not touch an unlabelled box,110
+choose-planet-one-year,planets,lowpixel,Choose a planet: Stay for one full year,Your pod returns in 365 days,201
+choose-planet-deep-orbit,planets,lowpixel,Choose a planet: Refuel your starship,Collect fuel cells before eclipse,202
+choose-planet-signal,planets,lowpixel,Choose a planet: Follow the distress beacon,One beacon is real and three are traps,203
+choose-planet-tide,planets,lowpixel,Choose a planet: Outrun the orbital tide,High tide arrives every six hours,204
+choose-planet-outpost,planets,lowpixel,Choose a planet: Staff the weather station,Log readings through winter solstice,205
+choose-planet-twilight,planets,lowpixel,Choose a planet: Tidally locked ring,Live along the permanent sunset strip,206
+choose-planet-aurora,planets,lowpixel,Choose a planet: Under the magnetic storm,Keep the shield generator running,207
+choose-planet-canyon,planets,lowpixel,Choose a planet: Land in the canyon floor,Winds above the rim hit Mach one,208
+choose-planet-archipelago,planets,lowpixel,Choose a planet: Archipelago moons,Sail between four floating islands,209
+choose-planet-observatory,planets,lowpixel,Choose a planet: Telescope dome duty,Keep the mirror pointed at the nebula,210

@@ -1,0 +1,181 @@
+{
+  "id": "choose-door-bell",
+  "kind": "doors",
+  "title": "Choose a door: Stay until the morning bell",
+  "style": "standard",
+  "crt": "standard",
+  "fps": 24,
+  "size": [
+    1080,
+    1920
+  ],
+  "tail": 1.2,
+  "voice": {
+    "engine": "kokoro",
+    "speaker": "am_fenrir",
+    "speed": 1.08,
+    "credit": "Kokoro-82M TTS, voice am_fenrir (Apache-2.0)"
+  },
+  "sfx": "synth",
+  "music": null,
+  "options": [
+    {
+      "key": "poolroom",
+      "name": "The Heated Tile Pool",
+      "tier": "SAFE",
+      "label": "Warm & Safe"
+    },
+    {
+      "key": "motel",
+      "name": "The Blue Awning Motel",
+      "tier": "DANGEROUS",
+      "label": "Room 09 Opens"
+    },
+    {
+      "key": "arcade",
+      "name": "The After-Hours Arcade",
+      "tier": "STORY",
+      "label": "High Score Ticket"
+    },
+    {
+      "key": "stairwell",
+      "name": "The Concrete Fire Stairs",
+      "tier": "DANGEROUS",
+      "label": "No Ground Floor"
+    }
+  ],
+  "beats": [
+    {
+      "id": "m0",
+      "role": "menu",
+      "text": "Choose a door. You must stay inside until the six A M bell. No switching.",
+      "overlay": {
+        "head": "Choose a door",
+        "sub": "Stay until the 6 AM bell"
+      }
+    },
+    {
+      "id": "m1",
+      "role": "menu",
+      "text": "Lock in your number now. Five, four, three, two, one.",
+      "overlay": {
+        "head": "Choose a door",
+        "sub": "Lock in your number"
+      }
+    },
+    {
+      "id": "o1c1",
+      "role": "cut",
+      "option": 0,
+      "scene": "assets/choose-door-bell/o1c1.jpg",
+      "text": "Door one. The Heated Tile Pool. Warm shallow water stretches under quiet skylight panels.",
+      "card": {
+        "small": "Door 1",
+        "big": "The Heated Tile Pool"
+      }
+    },
+    {
+      "id": "o1c2",
+      "role": "cut",
+      "option": 0,
+      "scene": "assets/choose-door-bell/o1c2.jpg",
+      "text": "A dry towel stack sits on the tile bench beside a working wall clock."
+    },
+    {
+      "id": "o1c3",
+      "role": "cut",
+      "option": 0,
+      "scene": "assets/choose-door-bell/o1c3.jpg",
+      "text": "Nothing enters the water all night. At six sharp, the exit latch clicks green. You are safe.",
+      "stamp": "SAFE"
+    },
+    {
+      "id": "o2c1",
+      "role": "cut",
+      "option": 1,
+      "scene": "assets/choose-door-bell/o2c1.jpg",
+      "text": "Door two. The Blue Awning Motel. An outdoor balcony of numbered rooms overlooking an empty lot.",
+      "card": {
+        "small": "Door 2",
+        "big": "The Blue Awning Motel"
+      }
+    },
+    {
+      "id": "o2c2",
+      "role": "cut",
+      "option": 1,
+      "scene": "assets/choose-door-bell/o2c2.jpg",
+      "text": "A brass key on the railing has your exact room number stamped on both sides."
+    },
+    {
+      "id": "o2c3",
+      "role": "cut",
+      "option": 1,
+      "scene": "assets/choose-door-bell/o2c3.jpg",
+      "text": "At three A M every walkway lamp cuts out except Room Nine, and heavy footsteps climb the stairs. Not safe.",
+      "stamp": "DANGEROUS"
+    },
+    {
+      "id": "o3c1",
+      "role": "cut",
+      "option": 2,
+      "scene": "assets/choose-door-bell/o3c1.jpg",
+      "text": "Door three. The After-Hours Arcade. Rows of cabinets hum on free play with nobody at the counter.",
+      "card": {
+        "small": "Door 3",
+        "big": "After-Hours Arcade"
+      }
+    },
+    {
+      "id": "o3c2",
+      "role": "cut",
+      "option": 2,
+      "scene": "assets/choose-door-bell/o3c2.jpg",
+      "text": "One racing cabinet has a brass token taped to the glass with a note saying beat the ghost lap."
+    },
+    {
+      "id": "o3c3",
+      "role": "cut",
+      "option": 2,
+      "scene": "assets/choose-door-bell/o3c3.jpg",
+      "text": "You cross the finish line by a tenth of a second, and the prize slot prints your train ticket home.",
+      "stamp": "STORY"
+    },
+    {
+      "id": "o4c1",
+      "role": "cut",
+      "option": 3,
+      "scene": "assets/choose-door-bell/o4c1.jpg",
+      "text": "Door four. The Concrete Fire Stairs. Cold fluorescent landings spiral down into a quiet shaft.",
+      "card": {
+        "small": "Door 4",
+        "big": "Concrete Fire Stairs"
+      }
+    },
+    {
+      "id": "o4c2",
+      "role": "cut",
+      "option": 3,
+      "scene": "assets/choose-door-bell/o4c2.jpg",
+      "text": "Every painted floor stencil reads Sub-Level Zero no matter how many flights you climb."
+    },
+    {
+      "id": "o4c3",
+      "role": "cut",
+      "option": 3,
+      "scene": "assets/choose-door-bell/o4c3.jpg",
+      "text": "The fire door behind you seals shut, and the lights begin turning off from the bottom up. Not safe.",
+      "stamp": "DANGEROUS"
+    },
+    {
+      "id": "r0",
+      "role": "recap",
+      "text": "Did you survive until the bell? Drop your door number in the comments.",
+      "overlay": {
+        "head": "Did you survive?",
+        "sub": "Drop your door number"
+      }
+    }
+  ],
+  "notes": "Scenes rendered via headless Blender Cycles procedural kits (zero AI images, zero third-party clips); fallback kit:<name>:<variant>:<seed> procedural renderer also built in. No music by default."
+}

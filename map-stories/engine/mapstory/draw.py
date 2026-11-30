@@ -74,11 +74,11 @@ def text_w(text, f, sp=0.0):
     return sum(d.textlength(ch, font=f) for ch in text) + sp * max(0, len(text) - 1)
 
 
-def wrap(text, f, max_w):
+def wrap(text, f, max_w, sp=0.0):
     out, cur = [], ''
     for w in text.split():
         t = (cur + ' ' + w).strip()
-        if cur and text_w(t, f) > max_w:
+        if cur and text_w(t, f, sp) > max_w:
             out.append(cur); cur = w
         else:
             cur = t
@@ -181,18 +181,51 @@ def place_label(ov, st, S, pos, name, kind, a, side='r', note=None, pulse=None, 
     halo = rgba(st.paper, 0.9 * a) if st.kind == 'vector' and sum(st.paper) > 300 else rgba((10, 8, 6), 0.8 * a)
     col = rgba(st.ink if st.kind == 'vector' else (245, 240, 228), a)
     if kind == 'region':
-        f = font(st.label_font, 50 * S) if st.label_font != 'Oswald' else font('Oswald', phone_size('Oswald', 46 * S, ov.height, ov.width, 0.028, 400), 400)
-        spaced(d, (x, y), name.upper(), f, rgba(col, 0.75 * a), 14 * S, 'm', stroke=int(3 * S), stroke_fill=rgba(halo, 0.5 * a))
+        f = font(st.label_font, 52 * S) if st.label_font != 'Oswald' else font('Oswald', phone_size('Oswald', 48 * S, ov.height, ov.width, 0.028, 400), 400)
+        sp_r = 14 * S
+        while text_w(name.upper(), f, sp_r) > ov.width * 0.86 and sp_r > 4 * S:
+            sp_r *= 0.85
+        tw_r = text_w(name.upper(), f, sp_r)
+        rx = max(tw_r / 2 + 24 * S, min(ov.width - tw_r / 2 - 24 * S, x))
+        rbox = (rx - tw_r / 2 - 8 * S, y - 32 * S, rx + tw_r / 2 + 8 * S, y + 32 * S)
+        if taken is not None and any(not (rbox[2] < o[0] or rbox[0] > o[2] or rbox[3] < o[1] or rbox[1] > o[3]) for o in taken):
+            return
+        if taken is not None:
+            taken.append(rbox)
+        spaced(d, (rx, y), name.upper(), f, rgba(col, 0.72 * a), sp_r, 'm', stroke=int(4 * S), stroke_fill=rgba(halo, 0.65 * a))
+        return
+    if kind == 'context':
+        mc = rgba(st.muted, 0.78 * a)
+        r = 5.5 * S * (1.25 if ov.height > ov.width else 1.0)
+        cf = font(st.label_font, phone_size(st.label_font, 28 * S, ov.height, ov.width, 0.020, 500), None if st.label_font in ('Fell', 'Playfair') else 500)
+        ctxt = name.upper() if st.label_font != 'Fell' else name
+        cw = text_w(ctxt, cf, 1.2 * S)
+        off_c = 14 * S
+        if side == 'r' and x + off_c + cw > ov.width - 16 * S:
+            side = 'l'
+        elif side == 'l' and x - off_c - cw < 16 * S:
+            side = 'r'
+        cx0 = x + off_c if side == 'r' else x - off_c - cw
+        cbox = (min(x - r, cx0) - 6 * S, y - 22 * S, max(x + r, cx0 + cw) + 6 * S, y + 22 * S)
+        if taken is not None and any(not (cbox[2] < o[0] or cbox[0] > o[2] or cbox[3] < o[1] or cbox[1] > o[3]) for o in taken):
+            return
+        if taken is not None:
+            taken.append(cbox)
+        d.ellipse([x - r - 2 * S, y - r - 2 * S, x + r + 2 * S, y + r + 2 * S], fill=halo)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=mc)
+        tx_c = x + off_c if side == 'r' else x - off_c
+        spaced(d, (tx_c, y - 1 * S), ctxt, cf, mc, 1.2 * S, 'l' if side == 'r' else 'r',
+               stroke=int(3 * S), stroke_fill=halo)
         return
     portrait = ov.height > ov.width
-    sz_i = 20 * S * (1.4 if portrait else 1.0)
+    sz_i = 22 * S * (1.35 if portrait else 1.0)
     if pulse is not None and kind != 'region':      # a soft ring keeps every labelled place alive during holds
-        ph = pulse % 1.6 / 1.6
-        r = sz_i * (0.6 + 1.6 * ph)
-        d.ellipse([x - r, y - r, x + r, y + r], outline=rgba(st.accent, a * 0.7 * (1 - ph)), width=max(2, int(3 * S)))
+        ph = pulse % 1.4 / 1.4
+        r = sz_i * (0.6 + 1.75 * ph)
+        d.ellipse([x - r, y - r, x + r, y + r], outline=rgba(st.accent, a * 0.75 * (1 - ph)), width=max(2, int(3 * S)))
     icon(d, kind if kind != 'region' else 'dot', x, y, sz_i, col if kind != 'battle' else rgba(st.accent, a), halo)
     wt = None if st.label_font in ('Fell', 'Playfair') else 600
-    base = 40 * S if wt is None else 34 * S
+    base = 48 * S if wt is None else 44 * S
     txt = name if st.label_font == 'Fell' else name.upper()
     size = phone_size(st.label_font, base, ov.height, ov.width, LABEL_CAP, wt)
     while size > base and text_w(txt, font(st.label_font, size, wt), 1.5 * S) > ov.width * 0.62:
@@ -345,18 +378,20 @@ def _paper(w, h, st, seed=1):
 
 
 def card(st, S, c, t_local=1e9, W=1080):
-    """build one info card sprite. c: {kind: fact|stat|quote|portrait, kicker, title, body, value, from, unit, label,
-    quote, by, image, name, role}. t_local = seconds since the card entered (drives the stat counter)."""
+    """build one info card sprite. c: {kind: fact|stat|quote|portrait|chart, kicker, title, body, value, from, unit, label,
+    quote, by, image, name, role, series, temps, credit, aspect, focus_y, tone}. t_local = seconds since card entered."""
     kind = c.get('kind', 'fact')
-    w = int(c.get('width', 620) * S)
-    pad = int(34 * S)
+    default_w = 660 if kind == 'chart' else 620
+    w = int(c.get('width', default_w) * S)
+    pad = int(32 * S)
     ink = st.ink if sum(st.paper) > 300 else (236, 240, 238)
     f_k = font(st.ui_font, 24 * S, 500)
-    f_t = font(st.title_font, 50 * S) if st.title_font in ('Playfair', 'Fell') else font(st.title_font, 48 * S, 600)
-    f_b = font('Fell', 36 * S) if st.label_font == 'Fell' else font(st.ui_font, 32 * S, 400)
+    f_t = font(st.title_font, 48 * S) if st.title_font in ('Playfair', 'Fell') else font(st.title_font, 46 * S, 600)
+    f_b = font('Fell', 34 * S) if st.label_font == 'Fell' else font(st.ui_font, 30 * S, 400)
+    f_cr = font(st.ui_font, 20 * S, 400)
     rows = []   # (kind, payload, height)
     if c.get('kicker'):
-        rows.append(('k', c['kicker'].upper(), int(36 * S)))
+        rows.append(('k', c['kicker'].upper(), int(34 * S)))
     if kind == 'stat':
         v1 = float(c.get('value', 0)); v0 = float(c.get('from', 0))
         k = eout(min(1.0, max(0.0, (t_local - 0.15) / 1.3)))
@@ -366,24 +401,44 @@ def card(st, S, c, t_local=1e9, W=1080):
         rows.append(('n', (txt, f_n), int(118 * S)))
         if c.get('label'):
             for ln in wrap(c['label'], f_b, w - 2 * pad):
-                rows.append(('b', ln, int(44 * S)))
+                rows.append(('b', ln, int(42 * S)))
     elif kind == 'quote':
         f_q = font('Fell', 44 * S) if st.label_font == 'Fell' else font('Playfair', 40 * S)
         for i, ln in enumerate(wrap('“' + c.get('quote', '') + '”', f_q, w - 2 * pad)):
             rows.append(('q', (ln, f_q), int(54 * S)))
         if c.get('by'):
             rows.append(('by', '— ' + c['by'], int(46 * S)))
+    elif kind == 'chart':
+        if c.get('title'):
+            for ln in wrap(c['title'].upper(), f_t, w - 2 * pad, 2 * S):
+                rows.append(('t', ln, int(54 * S)))
+        inner_w = w - 2 * pad
+        if c.get('image'):
+            asp = float(c.get('aspect', 0.48))
+            rows.append(('chart_img', c, int(inner_w * asp) + int(16 * S)))
+        if c.get('series'):
+            n_bars = len(c['series'])
+            ch_h = int((44 * n_bars + (112 if c.get('temps') else 16)) * S)
+            rows.append(('chart_bars', c, ch_h))
+        if c.get('body'):
+            for ln in wrap(c['body'], f_b, inner_w):
+                rows.append(('b', ln, int(40 * S)))
+        if c.get('credit'):
+            rows.append(('cr', c['credit'], int(28 * S)))
     else:
         if kind == 'portrait':
-            rows.append(('img', c, int(w * 0.62)))
+            asp = float(c.get('aspect', 0.72))
+            rows.append(('img', c, int((w - 2 * pad) * asp) + int(14 * S)))
         if c.get('title') or c.get('name'):
-            for ln in wrap((c.get('title') or c.get('name')).upper(), f_t, w - 2 * pad):
-                rows.append(('t', ln, int(58 * S)))
+            for ln in wrap((c.get('title') or c.get('name')).upper(), f_t, w - 2 * pad, 2 * S):
+                rows.append(('t', ln, int(54 * S)))
         if c.get('role'):
-            rows.append(('k2', c['role'].upper(), int(36 * S)))
+            rows.append(('k2', c['role'].upper(), int(34 * S)))
         if c.get('body'):
             for ln in wrap(c['body'], f_b, w - 2 * pad):
-                rows.append(('b', ln, int(44 * S)))
+                rows.append(('b', ln, int(40 * S)))
+        if c.get('credit'):
+            rows.append(('cr', c['credit'], int(28 * S)))
     h = pad * 2 + sum(r[2] for r in rows)
     im = _paper(w, h, st, seed=len(str(c)))
     d = ImageDraw.Draw(im)
@@ -401,6 +456,8 @@ def card(st, S, c, t_local=1e9, W=1080):
             spaced(d, (pad, cy), p, f_t, rgba(ink), 2 * S, 'l')
         elif kd == 'b':
             d.text((pad, cy), p, font=f_b, fill=rgba(ink, 0.92), anchor='lm')
+        elif kd == 'cr':
+            d.text((pad, cy), p, font=f_cr, fill=rgba(st.muted, 0.9), anchor='lm')
         elif kd == 'n':
             spaced(d, (pad, cy), p[0], p[1], rgba(st.accent), 2 * S, 'l')
         elif kd == 'q':
@@ -408,30 +465,128 @@ def card(st, S, c, t_local=1e9, W=1080):
         elif kd == 'by':
             d.text((pad, cy), p, font=font(st.ui_font, 28 * S, 500), fill=rgba(st.muted), anchor='lm')
         elif kd == 'img':
-            portrait_block(im, st, p, pad, y, w - 2 * pad, rh - int(14 * S))
+            portrait_block(im, st, S, p, pad, y, w - 2 * pad, rh - int(14 * S), t_local)
+        elif kd == 'chart_img':
+            portrait_block(im, st, S, dict(p, focus_y=p.get('focus_y', 0.5), fit=p.get('fit', 'contain')), pad, y + int(4 * S), w - 2 * pad, rh - int(14 * S), t_local)
+        elif kd == 'chart_bars':
+            chart_block(im, st, S, p, pad, y + int(4 * S), w - 2 * pad, rh - int(8 * S), t_local)
         y += rh
     return shadowed(im, int(12 * S), (0, int(8 * S)), 130)
 
 
-def portrait_block(im, st, c, x, y, w, h):
-    """licensed image (c['image']) in sepia/duotone, or a monogram plate when there is none"""
+_IMG_CACHE = {}
+
+
+def _load_rgb(path):
+    if path not in _IMG_CACHE:
+        _IMG_CACHE[path] = Image.open(path).convert('RGB')
+    return _IMG_CACHE[path]
+
+
+def portrait_block(im, st, S, c, x, y, w, h, t_local=1e9):
+    """licensed/public-domain image (c['image']) in archival color or duotone, or a monogram plate when there is none"""
     path = c.get('image')
+    ink = st.ink if sum(st.paper) > 300 else (236, 240, 238)
     if path and os.path.exists(path):
-        src = Image.open(path).convert('L')
-        r = max(w / src.width, h / src.height)
-        src = src.resize((int(src.width * r) + 1, int(src.height * r) + 1), Image.LANCZOS)
-        src = src.crop(((src.width - w) // 2, int((src.height - h) * 0.25), (src.width - w) // 2 + w, int((src.height - h) * 0.25) + h))
-        a = np.array(src).astype(np.float32) / 255
-        lo = np.array(st.ink, np.float32); hi = np.array(st.paper, np.float32)
-        duo = (lo[None, None] * (1 - a[..., None]) + hi[None, None] * a[..., None]).astype(np.uint8)
-        im.paste(Image.fromarray(duo), (x, y))
+        raw = _load_rgb(path)
+        kz = 1.0 + 0.045 * min(1.0, max(0.0, t_local / 5.0))
+        if c.get('fit') == 'contain':
+            plate = Image.new('RGB', (w, h), tuple(int(v) for v in st.paper[:3]))
+            r = min(w / raw.width, h / raw.height) * min(1.03, kz)
+            nw, nh = max(1, int(raw.width * r)), max(1, int(raw.height * r))
+            rs = raw.resize((nw, nh), Image.LANCZOS)
+            ox, oy = (w - nw) // 2, (h - nh) // 2
+            if ox < 0 or oy < 0:
+                cx0, cy0 = max(0, -ox), max(0, -oy)
+                rs = rs.crop((cx0, cy0, cx0 + min(w, nw), cy0 + min(h, nh)))
+                ox, oy = max(0, ox), max(0, oy)
+            plate.paste(rs, (ox, oy))
+            crop = plate
+        else:
+            fy = float(c.get('focus_y', 0.22))
+            r = max(w / raw.width, h / raw.height) * kz
+            nw, nh = int(raw.width * r) + 2, int(raw.height * r) + 2
+            rs = raw.resize((nw, nh), Image.LANCZOS)
+            x0 = max(0, min(nw - w, (nw - w) // 2))
+            y0 = max(0, min(nh - h, int((nh - h) * fy)))
+            crop = rs.crop((x0, y0, x0 + w, y0 + h))
+        tone = c.get('tone', 'color')
+        if tone == 'duotone':
+            g = np.array(crop.convert('L')).astype(np.float32) / 255.0
+            lo = np.array(st.ink, np.float32); hi = np.array(st.paper, np.float32)
+            crop = Image.fromarray((lo[None, None] * (1 - g[..., None]) + hi[None, None] * g[..., None]).astype(np.uint8))
+        else:
+            arr = np.array(crop).astype(np.float32)
+            arr = np.clip((arr - 128.0) * 1.05 + 128.0, 0, 255).astype(np.uint8)
+            crop = Image.fromarray(arr)
+        im.paste(crop, (x, y))
+        d = ImageDraw.Draw(im)
+        d.rectangle([x, y, x + w - 1, y + h - 1], outline=rgba(ink, 0.55), width=max(1, int(2 * S)))
     else:
         d = ImageDraw.Draw(im)
-        d.rectangle([x, y, x + w, y + h], fill=rgba(st.ink, 0.12 if sum(st.paper) > 300 else 0.5))
+        d.rectangle([x, y, x + w, y + h], fill=rgba(ink, 0.10 if sum(st.paper) > 300 else 0.5), outline=rgba(ink, 0.35), width=max(1, int(2 * S)))
         name = c.get('name') or c.get('title') or '?'
         ini = ''.join(p[0] for p in name.split()[:2]).upper()
         f = font(st.title_font, h * 0.42) if st.title_font in ('Playfair', 'Fell') else font(st.title_font, h * 0.42, 600)
-        d.text((x + w / 2, y + h / 2), ini, font=f, fill=rgba(st.ink if sum(st.paper) > 300 else (230, 230, 230), 0.55), anchor='mm')
+        d.text((x + w / 2, y + h / 2), ini, font=f, fill=rgba(ink, 0.55), anchor='mm')
+
+
+def chart_block(im, st, S, c, x, y, w, h, t_local=1e9):
+    """animated Minard-style horizontal strength bars + optional winter temperature sparkline"""
+    ink = st.ink if sum(st.paper) > 300 else (236, 240, 238)
+    track_col = (234, 238, 244, 255) if sum(st.paper) > 300 else (34, 44, 48, 255)
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    series = c.get('series') or []
+    if not series:
+        return
+    prog = eout(min(1.0, max(0.0, (t_local - 0.1) / 1.6)))
+    vmax = max(float(it['value']) for it in series) or 1.0
+    f_lbl = font(st.ui_font, 23 * S, 600)
+    f_val = font(st.ui_font, 23 * S, 700)
+    lw = int(142 * S)
+    bw_max = w - lw - int(124 * S)
+    row_h = int(42 * S)
+    cy = y + int(4 * S)
+    for idx, it in enumerate(series):
+        ip = min(1.0, max(0.0, (prog * len(series) - idx * 0.55)))
+        val = float(it['value']) * ip
+        bar_w = max(int(4 * S), int(bw_max * (val / vmax))) if ip > 0.02 else 0
+        col = st.accent if it.get('phase', 'advance' if idx == 0 else 'retreat') == 'advance' else ink
+        d.text((x, cy + row_h * 0.45), it['label'].upper(), font=f_lbl, fill=rgba(ink, 0.90), anchor='lm')
+        bx0 = x + lw
+        d.rectangle([bx0, cy + int(8 * S), bx0 + bw_max, cy + row_h - int(8 * S)], fill=track_col)
+        if bar_w > 0:
+            d.rectangle([bx0, cy + int(8 * S), bx0 + bar_w, cy + row_h - int(8 * S)], fill=rgba(col, 0.94))
+        vtxt = f'{int(round(val)):,}'
+        d.text((bx0 + bar_w + int(10 * S), cy + row_h * 0.45), vtxt, font=f_val, fill=rgba(col), anchor='lm')
+        cy += row_h
+    temps = c.get('temps') or []
+    if len(temps) >= 2:
+        ty0 = cy + int(12 * S)
+        th = max(int(64 * S), y + h - ty0 - int(4 * S))
+        d.line([(x, ty0), (x + w, ty0)], fill=rgba(ink, 0.20), width=max(1, int(1.5 * S)))
+        f_tp = font(st.ui_font, 19 * S, 600)
+        d.text((x, ty0 + int(15 * S)), 'WINTER TEMP (°C)', font=f_tp, fill=rgba(st.accent2), anchor='lm')
+        vals = [float(tp['c']) for tp in temps]
+        tmin, tmax = min(vals) - 4.0, max(vals) + 6.0
+        pts = []
+        gx0, gx1 = x + int(22 * S), x + w - int(26 * S)
+        gy0, gy1 = ty0 + int(46 * S), ty0 + th - int(12 * S)
+        for j, tp in enumerate(temps):
+            px = gx0 + (gx1 - gx0) * (j / (len(temps) - 1))
+            py = gy0 + (gy1 - gy0) * ((tmax - float(tp['c'])) / max(1.0, tmax - tmin))
+            pts.append((px, py, tp))
+        n_vis = max(1, int(round(prog * len(pts))))
+        if n_vis >= 2:
+            d.line([(p[0], p[1]) for p in pts[:n_vis]], fill=rgba(st.accent2, 0.92), width=max(2, int(3.5 * S)))
+        for p in pts[:n_vis]:
+            r = 4.5 * S
+            d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=rgba(st.accent2))
+            lbl = p[2].get('label', '')
+            tag = f"{int(round(p[2]['c']))}°" + (f" ({lbl})" if lbl and len(temps) <= 4 else "")
+            d.text((p[0], p[1] - int(14 * S)), tag, font=f_tp, fill=rgba(st.accent2), anchor='mm')
+    im.alpha_composite(ov)
 
 
 def stamp(st, S, text, rot=-8, seed=0):
@@ -454,20 +609,24 @@ def end_card(ov, st, S, L, lines, credit, a):
         return
     d = ImageDraw.Draw(ov)
     W, H = ov.size
-    veil = Image.new('RGBA', (W, H), rgba(st.paper if sum(st.paper) > 300 else (0, 0, 0), 0.55 * a))
+    veil = Image.new('RGBA', (W, H), rgba(st.paper if sum(st.paper) > 300 else (0, 0, 0), 0.97 * a))
     ov.alpha_composite(veil)
     col = st.ink if sum(st.paper) > 300 else (240, 236, 226)
-    cy = H * 0.42
-    f1 = font(st.ui_font, 26 * S, 500)
-    spaced(d, (W / 2, cy - 70 * S), 'SOURCES', f1, rgba(st.accent, a), 8 * S)
-    fb = font(st.ui_font, 28 * S, 400)
-    y = cy - 20 * S
-    for ln in lines[:5]:
-        d.text((W / 2, y), ln, font=fb, fill=rgba(col, a), anchor='mm'); y += 44 * S
-    y += 40 * S
-    d.text((W / 2, y), credit, font=font(st.ui_font, 24 * S, 400), fill=rgba(st.muted, a), anchor='mm')
+    cy = H * 0.38
+    f1 = font(st.ui_font, 26 * S, 600)
+    spaced(d, (W / 2, cy - 80 * S), 'SOURCES', f1, rgba(st.accent, a), 8 * S)
+    fb = font(st.ui_font, 26 * S, 400)
+    y = cy - 28 * S
+    for ln in lines[:6]:
+        for wln in wrap(ln, fb, W * 0.86):
+            d.text((W / 2, y), wln, font=fb, fill=rgba(col, a), anchor='mm')
+            y += 38 * S
+    y += 32 * S
+    for cln in wrap(credit, font(st.ui_font, 23 * S, 400), W * 0.86):
+        d.text((W / 2, y), cln, font=font(st.ui_font, 23 * S, 400), fill=rgba(st.muted, a), anchor='mm')
+        y += 32 * S
     fm = font(st.title_font, 46 * S) if st.title_font in ('Playfair', 'Fell') else font(st.title_font, 46 * S, 600)
-    d.text((W / 2, y + 90 * S), 'made with rrender.ai', font=fm, fill=rgba(col, a), anchor='mm')
+    d.text((W / 2, y + 48 * S), 'made with rrender.ai', font=fm, fill=rgba(col, a), anchor='mm')
 
 
 # ---------------------------------------------------------------- route heads (drawn on a cv2 RGBA layer)

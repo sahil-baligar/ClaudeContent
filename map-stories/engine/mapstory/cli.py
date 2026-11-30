@@ -89,7 +89,7 @@ def render_one(s, spec_path, aspect, a):
     tl = _plan(s, aspect, work, a.draft)
     tlp = os.path.join(work, f'timeline_{tag}.json'); _save_tl(tl, tlp)
     from .world import World
-    w = World(); w.land_mips(); w.coast_distance()     # build the map caches once, before the workers start
+    w = World(); w.land_mips(); w.coast_distance(); w.land_distance()  # build caches once before workers start
     print(f'[{s["id"]} {aspect}] {tl["end"]:.1f} s, {len(tl["beats"])} beats, {a.workers} workers', flush=True)
     parts = []
     procs = []
