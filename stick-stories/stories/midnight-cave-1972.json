@@ -1,0 +1,91 @@
+{
+  "id": "midnight-cave-1972",
+  "title": "Two Hundred Days Without Time: Michel Siffre in Midnight Cave (1972)",
+  "fps": 30,
+  "resolution": [1920, 1080],
+  "panels": [
+    {
+      "id": "p01",
+      "narration": "On February fourteenth, nineteen seventy-two, French geologist Michel Siffre walked up to a desert sinkhole in West Texas.",
+      "camera": "zoom_in",
+      "scene": { "preset": "surface_entry", "label": "DEL RIO, TEXAS · FEB 14, 1972", "accent": "#3B82F6", "pose": "walk" }
+    },
+    {
+      "id": "p02",
+      "narration": "He took off his wristwatch, said goodbye to his surface crew, and clipped onto a single steel cable.",
+      "camera": "pan_down",
+      "scene": { "preset": "shaft_descent", "label": "NO WATCH · NO SUNLIGHT", "accent": "#F59E0B", "pose": "rope" }
+    },
+    {
+      "id": "p03",
+      "narration": "Four hundred and forty feet below the desert floor lay Midnight Cave, sealed in total darkness and silence.",
+      "camera": "zoom_out",
+      "scene": { "preset": "cutaway_cave", "label": "MIDNIGHT CAVE · 440 FT DEEP", "accent": "#3B82F6", "pose": "stand" }
+    },
+    {
+      "id": "p04",
+      "narration": "NASA wanted to know what happens to the human brain when an astronaut loses every clue to twenty-four-hour time.",
+      "camera": "pan_right",
+      "scene": { "preset": "tent_camp", "label": "HUMAN CIRCADIAN EXPERIMENT", "accent": "#3B82F6", "pose": "stand" }
+    },
+    {
+      "id": "p05",
+      "narration": "Whenever Siffre woke up, he switched on one small camp bulb and phoned the surface team to log his new day.",
+      "camera": "zoom_in",
+      "scene": { "preset": "desk_log", "label": "WAKE CALL LOGGED ON SURFACE", "accent": "#10B981", "pose": "sit_desk", "day": 12 }
+    },
+    {
+      "id": "p06",
+      "narration": "The crew above answered his questions, recorded his pulse, and never once told him what hour or month it was.",
+      "camera": "pan_left",
+      "scene": { "preset": "isolation_sleep", "label": "CONSTANT 70°F DARKNESS", "accent": "#6366F1", "pose": "sleep", "day": 35 }
+    },
+    {
+      "id": "p07",
+      "narration": "For the first five weeks, his internal clock drifted only slightly, running close to twenty-six hours per cycle.",
+      "camera": "zoom_in",
+      "scene": { "preset": "desk_log", "label": "CYCLE LENGTH: ~26 HOURS", "accent": "#3B82F6", "pose": "sit_desk", "day": 40 }
+    },
+    {
+      "id": "p08",
+      "narration": "Then, without him noticing a thing, his brain quietly doubled the length of a single day.",
+      "camera": "zoom_out",
+      "scene": { "preset": "clock_drift", "label": "SPONTANEOUS 48-HOUR SHIFT", "accent": "#EF4444", "pose": "stand" }
+    },
+    {
+      "id": "p09",
+      "narration": "He stayed awake for thirty-six straight hours and slept for twelve, convinced a normal day had just passed.",
+      "camera": "pan_right",
+      "scene": { "preset": "tent_camp", "label": "36H AWAKE · 12H ASLEEP", "accent": "#F59E0B", "pose": "point", "day": 98 }
+    },
+    {
+      "id": "p10",
+      "narration": "On day one hundred and seventy-nine, the surface crew called down to tell him the six-month experiment was finished.",
+      "camera": "zoom_in",
+      "scene": { "preset": "desk_log", "label": "SURFACE: DAY 179 · HIS COUNT: DAY 151", "accent": "#EF4444", "pose": "sit_desk", "day": 179 }
+    },
+    {
+      "id": "p11",
+      "narration": "Siffre thought a full month still remained, and stayed underground until day two hundred and five to finish the data.",
+      "camera": "pan_up",
+      "scene": { "preset": "cutaway_cave", "label": "205 DAYS UNDERGROUND", "accent": "#10B981", "pose": "stand", "day": 205 }
+    },
+    {
+      "id": "p12",
+      "narration": "When the winch finally pulled him into the Texas sun, he had proved the human clock runs on its own hidden rhythm.",
+      "camera": "zoom_out",
+      "scene": { "preset": "rescue_beam", "label": "SEPTEMBER 1972 · EMERGENCE", "accent": "#F59E0B", "pose": "cheer", "day": 205 }
+  }
+  ],
+  "voice": {
+    "engine": "kokoro",
+    "voice": "am_fenrir",
+    "speed": 1.05
+  },
+  "sfx": false,
+  "music": null,
+  "sources": [
+    "Michel Siffre, 'Six Months Alone in a Cave', National Geographic, Vol. 147, No. 3 (March 1975).",
+    "Colin S. Pittendrigh & Serge Daan, human circadian free-running oscillation studies referencing Siffre's 1972 Midnight Cave (Del Rio, Texas) 205-day isolation."
+  ]
+}

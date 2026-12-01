@@ -1,0 +1,39 @@
+{
+  "id": "false-floor-shed",
+  "title": "How a garden shed becomes a secret hideout",
+  "kit": "shed",
+  "cast": "soldier",
+  "fps": 30,
+  "resolution": [1080, 1920],
+  "samples": 16,
+  "beats": [
+    { "role": "HOOK",     "text": "If you hide inside a garden shed to escape enemy soldiers, you have a hiding spot." },
+    { "role": "BREAK",    "text": "But a soldier kicks the door open and spots your boots behind the mower." },
+    { "role": "FIX",      "text": "So you dig a deep pit under the floorboards and slide a wooden trapdoor over it." },
+    { "role": "PROOF",    "text": "Now his heavy boots stomp right over your head while you lie two feet below him." },
+    { "role": "NAME",     "text": "This is a false floor shed." },
+    { "role": "NEED",     "text": "But buried in cold soil, you run out of air fast, so you push a garden hose up through the floor and hide the tip inside a flower pot." },
+    { "role": "ESCALATE", "text": "But soldiers bring a hungry dog that sniffs along the planks, so you scatter hot pepper flakes across the floor." },
+    { "role": "CLIFF",    "text": "But angry soldiers back a heavy truck right up onto the shed." }
+  ],
+  "parts": [
+    { "word": "pit",      "part": "pit",      "mode": "pop" },
+    { "word": "trapdoor", "part": "trapdoor", "mode": "slide" },
+    { "word": "hose",     "part": "hose",     "mode": "pop" },
+    { "word": "pot",      "part": "pot",      "mode": "drop" },
+    { "word": "pepper",   "part": "pepper",   "mode": "drop" }
+  ],
+  "voice": {
+    "engine": "kokoro",
+    "voice": "am_fenrir",
+    "speed": 1.12
+  },
+  "captions": {
+    "enabled": true,
+    "font_size": 84,
+    "y_ratio": 0.50,
+    "max_words": 2
+  },
+  "sfx": false,
+  "music": null
+}

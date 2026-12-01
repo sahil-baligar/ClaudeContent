@@ -1,0 +1,588 @@
+{
+ "_about": "3D cutaway hideout grammar v1 (2026-11-24). 8-beat turn chain: HOOK (place + threat) -> BREAK/FIX -> PROOF -> NAME -> NEED/FIX -> ESCALATE/FIX -> CLIFF. Every FIX names one physical part, and that word is the cue the part lands on in Blender (parts[].word). Shelters carry their kit (template/structures.py builder) and the tags that decide which threats, needs and escalations fit, so every generated chain is physically consistent with one set. ~4 words/s narration; 120-135 words = 33-37 s.",
+ "chain": [
+  "HOOK",
+  "BREAK",
+  "FIX",
+  "PROOF",
+  "NAME",
+  "NEED",
+  "ESCALATE",
+  "CLIFF"
+ ],
+ "templates": {
+  "HOOK": [
+   "If you {shelter.enter} to escape {threat.np}, you have a hiding spot."
+  ],
+  "BREAK": [
+   "But {threat.the} {break}."
+  ],
+  "FIX": [
+   "So you {fix}."
+  ],
+  "PROOF": [
+   "Now {threat.pron} {threat.proof} while you {shelter.safe}."
+  ],
+  "NAME": [
+   "This is a {shelter.name}."
+  ],
+  "NEED": [
+   "But {need.problem}, so you {need.fix}."
+  ],
+  "ESCALATE": [
+   "But {threat.plural_the} {esc.problem}, so you {esc.fix}."
+  ],
+  "CLIFF": [
+   "But angry {threat.plural} {cliff}."
+  ]
+ },
+ "shelters": [
+  {
+   "id": "shed",
+   "kit": "shed",
+   "tags": [
+    "wood",
+    "ground",
+    "buried"
+   ],
+   "enter": "hide inside a garden shed",
+   "name": "false floor shed",
+   "safe": "lie two feet below them",
+   "breaks": [
+    {
+     "needs": [
+      "walker"
+     ],
+     "break": "kicks the door open and spots your boots behind the mower",
+     "fix": "dig a deep pit under the floorboards and slide a wooden trapdoor over it",
+     "parts": [
+      [
+       "pit",
+       "pit"
+      ],
+      [
+       "trapdoor",
+       "trapdoor"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "haystack",
+   "kit": "haystack",
+   "tags": [
+    "soft",
+    "ground",
+    "enclosed"
+   ],
+   "enter": "hide inside a giant haystack",
+   "name": "haystack bunker",
+   "safe": "sit safely inside the box",
+   "breaks": [
+    {
+     "needs": [
+      "claws"
+     ],
+     "break": "smells you through the straw and rips the hay apart with its claws",
+     "fix": "build a solid oak crate in the middle and pile the hay back over it",
+     "parts": [
+      [
+       "crate",
+       "crate"
+      ],
+      [
+       "pile",
+       "hay_regrow"
+      ]
+     ]
+    },
+    {
+     "needs": [
+      "walker"
+     ],
+     "break": "stabs a pitchfork through the straw an inch from your leg",
+     "fix": "build a solid oak crate in the middle and pile the hay back over it",
+     "parts": [
+      [
+       "crate",
+       "crate"
+      ],
+      [
+       "pile",
+       "hay_regrow"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "treehouse",
+   "kit": "treehouse",
+   "tags": [
+    "wood",
+    "raised"
+   ],
+   "enter": "climb into a treehouse",
+   "name": "drawbridge treehouse",
+   "safe": "sit ten feet above their heads",
+   "breaks": [
+    {
+     "needs": [
+      "climber"
+     ],
+     "break": "grab your rope ladder and start climbing right up to the door",
+     "fix": "pull the ladder up and lock a metal hatch over the opening",
+     "parts": [
+      [
+       "pull",
+       "ladder_up"
+      ],
+      [
+       "hatch",
+       "hatch"
+      ]
+     ]
+    }
+   ],
+   "proof": "Now {threat.plural_the} claw at the trunk while you {shelter.safe}."
+  },
+  {
+   "id": "doghouse",
+   "kit": "shed",
+   "tags": [
+    "wood",
+    "ground"
+   ],
+   "enter": "dive inside a big doghouse",
+   "name": "false back doghouse",
+   "safe": "sit six inches behind the wall",
+   "breaks": [
+    {
+     "needs": [
+      "walker"
+     ],
+     "break": "bends down, sees no dog inside and pokes a stick through the back",
+     "fix": "nail a solid oak wall halfway inside and whistle your dog into the front",
+     "parts": [
+      [
+       "wall",
+       "false_wall"
+      ],
+      [
+       "whistle",
+       "dog"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "barrel",
+   "kit": "haystack",
+   "tags": [
+    "wood",
+    "ground",
+    "enclosed"
+   ],
+   "enter": "climb inside a huge wine barrel",
+   "name": "false bottom barrel",
+   "safe": "crouch under a foot of wine",
+   "breaks": [
+    {
+     "needs": [
+      "walker"
+     ],
+     "break": "pops the lid and shines a flashlight straight down at you",
+     "fix": "fix a steel tray of wine just under the lid and crouch beneath it",
+     "parts": [
+      [
+       "tray",
+       "tray"
+      ],
+      [
+       "wine",
+       "liquid"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "woodpile",
+   "kit": "haystack",
+   "tags": [
+    "wood",
+    "ground",
+    "enclosed"
+   ],
+   "enter": "crawl inside a stack of firewood",
+   "name": "woodpile bunker",
+   "safe": "lie flat under the logs",
+   "breaks": [
+    {
+     "needs": [
+      "walker"
+     ],
+     "break": "pulls out a log and sees your sleeve",
+     "fix": "build a plywood box inside and glue log ends all over its walls",
+     "parts": [
+      [
+       "box",
+       "crate"
+      ],
+      [
+       "ends",
+       "log_ends"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "snowdrift",
+   "kit": "haystack",
+   "tags": [
+    "soft",
+    "ground",
+    "cold"
+   ],
+   "enter": "dig into a giant snowdrift",
+   "name": "snow cave",
+   "safe": "sit under three feet of snow",
+   "breaks": [
+    {
+     "needs": [
+      "claws"
+     ],
+     "break": "sniffs the snow and paws a hole right above your head",
+     "fix": "brace the roof with wooden planks and pack ice blocks over them",
+     "parts": [
+      [
+       "planks",
+       "planks"
+      ],
+      [
+       "ice",
+       "ice_blocks"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "well",
+   "kit": "shed",
+   "tags": [
+    "stone",
+    "buried"
+   ],
+   "enter": "climb down an old stone well",
+   "name": "side tunnel well",
+   "safe": "sit ten feet under the grass",
+   "breaks": [
+    {
+     "needs": [
+      "walker"
+     ],
+     "break": "drops a burning torch down the shaft and sees your shadow",
+     "fix": "dig a side tunnel off the shaft and hang a wet blanket over the hole",
+     "parts": [
+      [
+       "tunnel",
+       "pit"
+      ],
+      [
+       "blanket",
+       "blanket"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "threats": [
+  {
+   "id": "soldiers",
+   "cast": "soldier",
+   "tags": [
+    "walker"
+   ],
+   "np": "enemy soldiers",
+   "the": "a soldier",
+   "pron": "his heavy boots",
+   "plural": "soldiers",
+   "plural_the": "soldiers",
+   "proof": "stomp right over your head"
+  },
+  {
+   "id": "bear",
+   "cast": "bear",
+   "tags": [
+    "claws",
+    "pusher"
+   ],
+   "np": "a hungry bear",
+   "the": "the bear",
+   "pron": "its claws",
+   "plural": "bears",
+   "plural_the": "the bear",
+   "proof": "scrape the wood"
+  },
+  {
+   "id": "zombies",
+   "cast": "zombie",
+   "tags": [
+    "climber",
+    "walker",
+    "shaker"
+   ],
+   "np": "a zombie horde",
+   "the": "the zombies",
+   "pron": "they",
+   "plural": "zombies",
+   "plural_the": "the zombies",
+   "proof": "claw at the trunk"
+  },
+  {
+   "id": "wolves",
+   "cast": "wolf",
+   "tags": [
+    "claws",
+    "digger"
+   ],
+   "np": "a pack of wolves",
+   "the": "the wolves",
+   "pron": "their teeth",
+   "plural": "wolves",
+   "plural_the": "the wolves",
+   "proof": "snap at the planks"
+  },
+  {
+   "id": "pirates",
+   "cast": "soldier",
+   "tags": [
+    "walker"
+   ],
+   "np": "a gang of pirates",
+   "the": "a pirate",
+   "pron": "his boots",
+   "plural": "pirates",
+   "plural_the": "the pirates",
+   "proof": "thump right over your head"
+  },
+  {
+   "id": "aliens",
+   "cast": "soldier",
+   "tags": [
+    "walker",
+    "climber"
+   ],
+   "np": "alien invaders",
+   "the": "an alien",
+   "pron": "their scanners",
+   "plural": "aliens",
+   "plural_the": "the aliens",
+   "proof": "sweep right past you"
+  }
+ ],
+ "needs": [
+  {
+   "id": "air_buried",
+   "for": [
+    "buried",
+    "enclosed"
+   ],
+   "problem": "sealed in so tight, you run out of air fast",
+   "fix": "push a garden hose up through the floor and hide the tip inside a flower pot",
+   "parts": [
+    [
+     "hose",
+     "hose"
+    ],
+    [
+     "pot",
+     "pot"
+    ]
+   ]
+  },
+  {
+   "id": "air_pipe",
+   "for": [
+    "enclosed",
+    "soft"
+   ],
+   "problem": "inside it is pitch black and boiling hot",
+   "fix": "push a copper pipe out the top to pull in cool air",
+   "parts": [
+    [
+     "pipe",
+     "pipe"
+    ]
+   ]
+  },
+  {
+   "id": "food_raised",
+   "for": [
+    "raised"
+   ],
+   "problem": "by the second night you run out of food",
+   "fix": "lower a bucket on a pulley down to your vegetable garden",
+   "parts": [
+    [
+     "pulley",
+     "pulley"
+    ],
+    [
+     "bucket",
+     "bucket"
+    ],
+    [
+     "vegetable",
+     "garden"
+    ]
+   ]
+  },
+  {
+   "id": "light",
+   "for": [
+    "buried",
+    "enclosed",
+    "cold"
+   ],
+   "problem": "it is so dark you cannot see your own hands",
+   "fix": "glue glowing mushrooms along the ceiling",
+   "parts": [
+    [
+     "mushrooms",
+     "glow"
+    ]
+   ]
+  },
+  {
+   "id": "cold",
+   "for": [
+    "cold",
+    "raised",
+    "buried"
+   ],
+   "problem": "at night the cold creeps through the walls",
+   "fix": "stuff wool blankets between the boards",
+   "parts": [
+    [
+     "blankets",
+     "insulation"
+    ]
+   ]
+  }
+ ],
+ "escalations": [
+  {
+   "id": "dog",
+   "needs": [
+    "walker"
+   ],
+   "problem": "bring a hungry dog that sniffs along the planks",
+   "fix": "scatter hot pepper flakes across the floor",
+   "parts": [
+    [
+     "pepper",
+     "pepper"
+    ]
+   ]
+  },
+  {
+   "id": "shove",
+   "needs": [
+    "pusher"
+   ],
+   "problem": "start shoving the whole stack across the field",
+   "fix": "hammer four steel stakes deep into the ground",
+   "parts": [
+    [
+     "stakes",
+     "stakes"
+    ],
+    [
+     "deep",
+     "ropes"
+    ]
+   ]
+  },
+  {
+   "id": "shake",
+   "needs": [
+    "shaker"
+   ],
+   "problem": "shake the tree so hard the whole platform starts to tilt",
+   "fix": "bolt steel cables to the trees around you",
+   "parts": [
+    [
+     "cables",
+     "cables"
+    ]
+   ]
+  },
+  {
+   "id": "dig",
+   "needs": [
+    "digger"
+   ],
+   "problem": "start digging under the walls",
+   "fix": "sink a ring of sharp steel spikes into the dirt",
+   "parts": [
+    [
+     "spikes",
+     "stakes"
+    ]
+   ]
+  },
+  {
+   "id": "smoke",
+   "needs": [
+    "walker"
+   ],
+   "problem": "light a smoky fire right next to the walls",
+   "fix": "seal every crack with wet clay",
+   "parts": [
+    [
+     "clay",
+     "clay"
+    ]
+   ]
+  }
+ ],
+ "cliffs": {
+  "walker": [
+   "back a heavy truck right up onto the {shelter.short}",
+   "shove a garden hose under the eaves to flood you out",
+   "pour gasoline around the walls"
+  ],
+  "claws": [
+   "start digging straight down beside the wall",
+   "come back with the whole family"
+  ],
+  "pusher": [
+   "start rolling a boulder down the hill"
+  ],
+  "climber": [
+   "start climbing on each other's shoulders to reach the hatch"
+  ],
+  "digger": [
+   "start digging a tunnel from the other side"
+  ],
+  "shaker": [
+   "start chewing through the trunk"
+  ]
+ },
+ "short": {
+  "shed": "shed",
+  "haystack": "haystack",
+  "treehouse": "treehouse",
+  "doghouse": "doghouse",
+  "barrel": "barrel",
+  "woodpile": "woodpile",
+  "snowdrift": "snowdrift",
+  "well": "well"
+ }
+}

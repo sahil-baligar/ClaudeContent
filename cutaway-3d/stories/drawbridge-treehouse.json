@@ -1,0 +1,40 @@
+{
+  "id": "drawbridge-treehouse",
+  "title": "How a treehouse becomes a secret hideout",
+  "kit": "treehouse",
+  "cast": "zombie",
+  "fps": 30,
+  "resolution": [1080, 1920],
+  "samples": 16,
+  "beats": [
+    { "role": "HOOK",     "text": "If you climb into a treehouse to escape a zombie horde, you have a hiding spot." },
+    { "role": "BREAK",    "text": "But the zombies grab your rope ladder and start climbing right up to the door." },
+    { "role": "FIX",      "text": "So you pull the ladder up and lock a metal hatch over the opening." },
+    { "role": "PROOF",    "text": "Now they claw at the trunk while you sit ten feet above their heads." },
+    { "role": "NAME",     "text": "This is a drawbridge treehouse." },
+    { "role": "NEED",     "text": "But by the second night you run out of food, so you lower a bucket on a pulley down to your vegetable garden." },
+    { "role": "ESCALATE", "text": "But the zombies shake the tree so hard the whole platform starts to tilt, so you bolt steel cables to the trees around you." },
+    { "role": "CLIFF",    "text": "But angry zombies start climbing on each other's shoulders to reach the hatch." }
+  ],
+  "parts": [
+    { "word": "pull",      "part": "ladder_up", "mode": "pop" },
+    { "word": "hatch",     "part": "hatch",     "mode": "drop" },
+    { "word": "pulley",    "part": "pulley",    "mode": "pop" },
+    { "word": "bucket",    "part": "bucket",    "mode": "pop" },
+    { "word": "vegetable", "part": "garden",    "mode": "pop" },
+    { "word": "cables",    "part": "cables",    "mode": "pop" }
+  ],
+  "voice": {
+    "engine": "kokoro",
+    "voice": "am_fenrir",
+    "speed": 1.12
+  },
+  "captions": {
+    "enabled": true,
+    "font_size": 84,
+    "y_ratio": 0.50,
+    "max_words": 2
+  },
+  "sfx": false,
+  "music": null
+}

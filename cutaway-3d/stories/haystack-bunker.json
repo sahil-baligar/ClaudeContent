@@ -1,0 +1,38 @@
+{
+  "id": "haystack-bunker",
+  "title": "How a giant haystack becomes a secret hideout",
+  "kit": "haystack",
+  "cast": "bear",
+  "fps": 30,
+  "resolution": [1080, 1920],
+  "samples": 16,
+  "beats": [
+    { "role": "HOOK",     "text": "If you hide inside a giant haystack to escape a hungry bear, you have a hiding spot." },
+    { "role": "BREAK",    "text": "But the bear smells you through the straw and rips the hay apart with his claws." },
+    { "role": "FIX",      "text": "So you build a solid oak crate in the middle and pile the hay back over it." },
+    { "role": "PROOF",    "text": "Now his claws scrape the wood while you sit safely inside the box." },
+    { "role": "NAME",     "text": "This is a haystack bunker." },
+    { "role": "NEED",     "text": "But inside the crate it is pitch black and boiling hot, so you push a copper pipe out the top to pull in cool air." },
+    { "role": "ESCALATE", "text": "But the bear starts shoving the whole stack across the field, so you hammer four steel stakes deep into the ground." },
+    { "role": "CLIFF",    "text": "But the farmer walks up with a burning lantern and trips right beside the dry hay." }
+  ],
+  "parts": [
+    { "word": "crate",  "part": "crate",      "mode": "drop" },
+    { "word": "pile",   "part": "hay_regrow", "mode": "pop" },
+    { "word": "pipe",   "part": "pipe",       "mode": "pop" },
+    { "word": "stakes", "part": "stakes",     "mode": "drop" }
+  ],
+  "voice": {
+    "engine": "kokoro",
+    "voice": "am_fenrir",
+    "speed": 1.12
+  },
+  "captions": {
+    "enabled": true,
+    "font_size": 84,
+    "y_ratio": 0.50,
+    "max_words": 2
+  },
+  "sfx": false,
+  "music": null
+}

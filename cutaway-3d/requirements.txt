@@ -1,0 +1,7 @@
+numpy>=1.24
+Pillow>=10.0
+soundfile>=0.12
+jsonschema>=4.18
+# Optional local neural TTS + word alignment:
+# kokoro-onnx>=0.4
+# faster-whisper>=1.0

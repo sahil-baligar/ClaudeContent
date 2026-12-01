@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rrender.ai/schemas/cutaway-3d/v0.1/cutaway.schema.json",
+  "title": "Cutaway 3D Short Spec",
+  "description": "Input specification for one 9:16 3D cutaway hideout survival short.",
+  "type": "object",
+  "required": ["id", "title", "kit", "cast", "beats"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 140
+    },
+    "kit": {
+      "type": "string",
+      "enum": ["shed", "haystack", "treehouse"],
+      "description": "Built-in procedural Blender 5.x cutaway shelter kit."
+    },
+    "cast": {
+      "type": "string",
+      "enum": ["soldier", "bear", "zombie"],
+      "description": "Primary threat cast rigged on procedural empties."
+    },
+    "scene": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Optional custom Blender scene builder path (relative to stories/) overriding the built-in kit preset."
+    },
+    "fps": {
+      "type": "integer",
+      "enum": [24, 30, 60],
+      "default": 30
+    },
+    "resolution": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 360, "maximum": 3840 },
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [1080, 1920]
+    },
+    "samples": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 64,
+      "default": 16
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "description": "Eight-sentence turn chain: HOOK, BREAK, FIX, PROOF, NAME, NEED, ESCALATE, CLIFF.",
+      "items": {
+        "type": "object",
+        "required": ["role", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["HOOK", "BREAK", "FIX", "PROOF", "NAME", "NEED", "ESCALATE", "CLIFF"]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 6
+          }
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "default": [],
+      "description": "Spoken cue words mapped to shelter upgrade parts that pop/drop/slide into frame on their exact spoken word.",
+      "items": {
+        "type": "object",
+        "required": ["word", "part"],
+        "additionalProperties": false,
+        "properties": {
+          "word": { "type": "string", "minLength": 2 },
+          "part": { "type": "string", "minLength": 2 },
+          "mode": { "type": "string", "enum": ["pop", "drop", "slide"], "default": "pop" }
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "type": "string",
+          "enum": ["kokoro", "piper", "sapi", "command", "files", "none"],
+          "default": "kokoro"
+        },
+        "voice": { "type": "string", "default": "am_fenrir" },
+        "speed": { "type": "number", "minimum": 0.85, "maximum": 1.45, "default": 1.12 },
+        "command": { "type": "string" },
+        "audio_path": { "type": "string" },
+        "words_path": { "type": "string" }
+      }
+    },
+    "captions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "font_size": { "type": "integer", "minimum": 42, "maximum": 120, "default": 84 },
+        "y_ratio": { "type": "number", "minimum": 0.25, "maximum": 0.85, "default": 0.50 },
+        "max_words": { "type": "integer", "minimum": 1, "maximum": 3, "default": 2 }
+      }
+    },
+    "sfx": {
+      "oneOf": [
+        { "type": "boolean" },
+        { "type": "string", "enum": ["synth"] },
+        {
+          "type": "object",
+          "required": ["dir"],
+          "additionalProperties": false,
+          "properties": {
+            "dir": { "type": "string" },
+            "gain_db": { "type": "number", "default": 0.0 }
+          }
+        }
+      ],
+      "default": false
+    },
+    "music": {
+      "type": ["object", "null"],
+      "default": null,
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "db_under_voice": { "type": "number", "default": -12.0 },
+        "credit": { "type": "string", "minLength": 3 }
+      }
+    }
+  }
+}
