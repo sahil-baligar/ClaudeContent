@@ -9,7 +9,7 @@ Use the code here and render on your own machine, or use the same tools for free
 | [`storyshorts/`](storyshorts/) | Original 9:16 suspense shorts from a local JSON timeline | v0.1 |
 | [`choice-reels/`](choice-reels/) | 9:16 Choose a Door & low-pixel Choose a Planet CRT reels (2x2 menus, 14 procedural kits, outcome stamps, narration) | v0.1 |
 | [`cutaway-3d/`](cutaway-3d/) | 9:16 procedural Blender 3D cutaway shelter explainers (y=0 soil cross-section, word-locked upgrades, 8-beat turn chain, karaoke captions) | v0.1 |
-| [`stick-stories/`](stick-stories/) | 16:9 white-ground stick-figure & cutaway diagram stories (eased camera motion, sourced timelines, narration) | v0.1 |
+| [`stick-stories/`](stick-stories/) | 16:9 white-ground & cutaway stick-figure stories (30fps articulated characters, speech-dip multi-shot cuts, sourced timelines, narration) | v0.2 |
 
 ## Folder layout (every tool follows it)
 

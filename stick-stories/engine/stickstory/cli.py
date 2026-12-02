@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .render import export_stills, render_story
 from .spec import BUILTIN_PRESETS, load_spec
+from .tts import synthesize_panel_wavs
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
@@ -17,6 +18,13 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 def cmd_presets(_args: argparse.Namespace) -> int:
     print("Built-in stick-story scene presets:", ", ".join(BUILTIN_PRESETS))
+    return 0
+
+
+def cmd_tts(args: argparse.Namespace) -> int:
+    spec = load_spec(args.spec)
+    dst = synthesize_panel_wavs(spec, Path(args.out).resolve())
+    print(f"Synthesized {len(spec['panels'])} panel WAVs to {dst}")
     return 0
 
 
@@ -53,6 +61,11 @@ def main(argv: list[str] | None = None) -> int:
 
     pp = sub.add_parser("presets")
     pp.set_defaults(func=cmd_presets)
+
+    pt = sub.add_parser("tts")
+    pt.add_argument("spec")
+    pt.add_argument("--out", default="../out/tts")
+    pt.set_defaults(func=cmd_tts)
 
     ps = sub.add_parser("stills")
     ps.add_argument("spec")

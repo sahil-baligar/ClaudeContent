@@ -1,0 +1,116 @@
+{
+  "id": "kola-superdeep-1989",
+  "title": "Why Humans Stopped Digging at Forty Thousand Feet: Kola Superdeep Borehole (1989)",
+  "fps": 30,
+  "resolution": [1920, 1080],
+  "panels": [
+    {
+      "id": "p01",
+      "narration": "On May twenty-fourth, nineteen seventy, Soviet geologists on the Kola Peninsula switched on a towering drill rig.",
+      "camera": "zoom_in",
+      "scene": { "preset": "surface_entry", "label": "MURMANSK, USSR · MAY 24, 1970", "accent": "#3B82F6", "pose": "walk" }
+    },
+    {
+      "id": "p02",
+      "narration": "Instead of spinning miles of heavy steel pipe, they pumped high-pressure mud down to spin only the bottom bit.",
+      "camera": "pan_down",
+      "scene": {
+        "preset": "shaft_descent",
+        "label": "TURBODRILL SHAFT · SG-3",
+        "accent": "#F59E0B",
+        "pose": "rope",
+        "ticks": ["15,000 FT", "30,000 FT", "40,230 FT"]
+      }
+    },
+    {
+      "id": "p03",
+      "narration": "Their target was forty-nine thousand feet straight through ancient Arctic granite, deeper than any machine had ever gone.",
+      "camera": "zoom_out",
+      "scene": {
+        "preset": "cutaway_cave",
+        "label": "TARGET DEPTH: 49,000 FT",
+        "accent": "#3B82F6",
+        "pose": "point",
+        "ticks": ["15,000 FT", "30,000 FT", "49,000 FT"]
+      }
+    },
+    {
+      "id": "p04",
+      "narration": "At twenty-two thousand feet, core barrels brought up microscopic plankton fossils from twenty-four ancient species.",
+      "camera": "zoom_in",
+      "scene": { "preset": "desk_log", "label": "22,000 FT · MICROFOSSIL CORES", "accent": "#10B981", "pose": "sit_desk", "nameplate": "SG-3 CORE LAB" }
+    },
+    {
+      "id": "p05",
+      "narration": "Every fossil sat intact inside two-billion-year-old stone that had never melted or folded away.",
+      "camera": "pan_right",
+      "scene": { "preset": "tent_camp", "label": "2-BILLION-YEAR GRANITE", "accent": "#10B981", "pose": "point" }
+    },
+    {
+      "id": "p06",
+      "narration": "Even stranger, deep granite fractures flowed with hot mineral water squeezed straight out of crystal rock.",
+      "camera": "zoom_in",
+      "scene": { "preset": "cutaway_cave", "label": "SEALED DEEP CRUSTAL WATER", "accent": "#3B82F6", "pose": "point", "ticks": ["15,000 FT", "24,000 FT", "32,000 FT"] }
+    },
+    {
+      "id": "p07",
+      "narration": "Then the bottom-hole thermal sensors began climbing far faster than any geological textbook had predicted.",
+      "camera": "pan_left",
+      "scene": { "preset": "isolation_sleep", "label": "THERMAL TELEMETRY LOG", "accent": "#EF4444", "pose": "point", "nameplate": "BOTTOM-HOLE SENSOR" }
+    },
+    {
+      "id": "p08",
+      "narration": "Models forecast two hundred and twelve degrees Fahrenheit at seven and a half miles, yet the hole hit three hundred fifty-six.",
+      "camera": "zoom_out",
+      "scene": {
+        "preset": "clock_drift",
+        "label": "FORECAST 100°C VS MEASURED 180°C",
+        "accent": "#EF4444",
+        "pose": "look_up",
+        "left_label": "MODEL FORECAST (100°C)",
+        "right_label": "MEASURED AT 12 KM (180°C)"
+      }
+    },
+    {
+      "id": "p09",
+      "narration": "Under that searing heat, solid granite stopped acting like brittle rock and crept inward like warm plastic.",
+      "camera": "zoom_in",
+      "scene": { "preset": "desk_log", "label": "40,230 FT · PLASTIC ROCK FLOW", "accent": "#F59E0B", "pose": "sit_desk", "day": 190, "nameplate": "DRILL LOG 1989" }
+    },
+    {
+      "id": "p10",
+      "narration": "Whenever the crew hauled the pipe up to swap worn teeth, softened walls squeezed the narrow shaft shut.",
+      "camera": "pan_up",
+      "scene": {
+        "preset": "shaft_descent",
+        "label": "12,262 METERS · BOREHOLE CREEP",
+        "accent": "#EF4444",
+        "pose": "rope",
+        "ticks": ["7.0 KM", "10.5 KM", "12.26 KM"]
+      }
+    },
+    {
+      "id": "p11",
+      "narration": "After nineteen years of drilling, engineers logged their final core sample in nineteen eighty-nine.",
+      "camera": "pan_right",
+      "scene": { "preset": "tent_camp", "label": "1989 · FINAL CORE SAMPLE", "accent": "#F59E0B", "pose": "stand" }
+    },
+    {
+      "id": "p12",
+      "narration": "At forty thousand two hundred and thirty feet, Kola remains the deepest artificial point on Earth.",
+      "camera": "zoom_out",
+      "scene": { "preset": "rescue_beam", "label": "40,230 FT WORLD RECORD", "accent": "#10B981", "pose": "cheer" }
+    }
+  ],
+  "voice": {
+    "engine": "kokoro",
+    "voice": "am_fenrir",
+    "speed": 1.07
+  },
+  "sfx": false,
+  "music": null,
+  "sources": [
+    "Y. A. Kozlovsky (ed.), 'The Superdeep Well of the Kola Peninsula', Springer-Verlag (1987).",
+    "International Continental Scientific Drilling Program (ICDP), Kola Superdeep Borehole SG-3 technical summary (12,262 m / 40,230 ft reached in 1989; ~180 °C bottom-hole temperature)."
+  ]
+}

@@ -6,7 +6,8 @@ Part of the [ClaudeContent](../README.md) open content factory. Use it locally h
 
 | Example / Asset | Description |
 |---|---|
-| [`examples/midnight-cave-1972.mp4`](examples/midnight-cave-1972.mp4) | *Sixty Days Without Time: Michel Siffre in Midnight Cave (1972)* — 16:9 stick-figure & cutaway diagram story, Kokoro narration, sourced facts |
+| [`examples/midnight-cave-1972.mp4`](examples/midnight-cave-1972.mp4) | *Two Hundred Days Without Time: Michel Siffre in Midnight Cave (1972)* — 16:9 animated stick-figure & cutaway diagram story, Kokoro narration, sourced facts |
+| [`examples/kola-superdeep-1989.mp4`](examples/kola-superdeep-1989.mp4) | *Why Humans Stopped Digging at Forty Thousand Feet: Kola Superdeep Borehole (1989)* — 16:9 animated stick-figure & borehole diagram story, Kokoro narration, sourced facts |
 | `design/presets_sheet.png` | Contact sheet of all 8 built-in stick-figure & cutaway diagram scene presets |
 | `topics/premises.csv` | 20 true-event & survival experiment premises for batch story generation |
 
@@ -44,19 +45,18 @@ stick-stories/
   schema/stickstory.schema.json JSON Schema (2020-12) for one 16:9 stick-figure story
   engine/stickstory/            Python renderer (spec, draw, tts, render, cli)
   design/                       DESIGN.md + palettes.svg + 8-preset contact sheet
-  stories/                      midnight-cave-1972.json (sourced true experiment story)
+  stories/                      midnight-cave-1972.json, kola-superdeep-1989.json (sourced true stories)
   topics/premises.csv           20 true-story premises for mass production
   tools/                        new_story.py, make_design.py
-  examples/                     rendered 16:9 example MP4, cover, and contact sheet
+  examples/                     rendered 16:9 example MP4s, covers, and contact sheets
 ```
 
-## Status (v0.1)
+## Status (v0.2)
 
-Early release. Our internal quality check scores the shipped example **4/10**. Known gaps we are working on:
-- shots hold too long (average shot about 15 s); panels need more cuts
-- stretches with too little motion; figures are small and mostly static
-- one diagram label is clipped at the frame edge
-Treat the example as a reference for the pipeline, not a finished video.
+v0.2 upgrades character articulation, framing, and edit pacing:
+- 30 fps articulated stick-figure animation (explorer vest, speech-synced mouths, periodic blinks, walking/rope/writing/telemetry kinematics)
+- automatic speech-dip sub-shot cutting (`ASL ~2.8-3.2 s`) alternating full-environment masters with preset-specific close-up & telemetry inserts
+- screen-space integer-pixel dateline stamps inside safe margins (zero camera-crop clipping or sub-pixel text shimmer)
 
 ## Licence
 

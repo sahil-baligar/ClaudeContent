@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://rrender.ai/schemas/stick-stories/v0.1/stickstory.schema.json",
+  "$id": "https://rrender.ai/schemas/stick-stories/v0.2/stickstory.schema.json",
   "title": "Stick Story Spec",
   "description": "Input specification for one 16:9 illustrated stick-figure story video.",
   "type": "object",
@@ -20,6 +20,12 @@
       "type": "integer",
       "enum": [24, 30, 60],
       "default": 30
+    },
+    "max_shot_s": {
+      "type": "number",
+      "minimum": 1.8,
+      "maximum": 6.0,
+      "default": 3.0
     },
     "resolution": {
       "type": "array",
@@ -65,7 +71,15 @@
                 "enum": ["stand", "walk", "rope", "sit_desk", "sleep", "cheer", "point", "look_up"],
                 "default": "stand"
               },
-              "day": { "type": ["integer", "null"], "default": null }
+              "day": { "type": ["integer", "null"], "default": null },
+              "nameplate": { "type": "string", "default": "" },
+              "left_label": { "type": "string", "default": "" },
+              "right_label": { "type": "string", "default": "" },
+              "ticks": {
+                "type": "array",
+                "items": { "type": "string" },
+                "maxItems": 5
+              }
             }
           }
         }
@@ -81,7 +95,7 @@
           "default": "kokoro"
         },
         "voice": { "type": "string", "default": "am_fenrir" },
-        "speed": { "type": "number", "minimum": 0.85, "maximum": 1.35, "default": 1.04 },
+        "speed": { "type": "number", "minimum": 0.95, "maximum": 1.35, "default": 1.06 },
         "command": { "type": "string" },
         "audio_dir": { "type": "string" }
       }
