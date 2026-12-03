@@ -41,7 +41,7 @@ def trim_speech(a: np.ndarray, sr: int = SR) -> np.ndarray:
     return a[i0:i1]
 
 
-def _kokoro_sent(text: str, v: dict) -> np.ndarray | None:
+def _kokoro_sent(text: str, v: dict, work_dir: Path) -> np.ndarray | None:
     try:
         from kokoro_onnx import Kokoro
     except ImportError:
@@ -62,14 +62,14 @@ def _kokoro_sent(text: str, v: dict) -> np.ndarray | None:
     a, sr = _KOKORO[d].create(
         text,
         voice=sp,
-        speed=float(v.get("speed", 1.12)),
+        speed=max(0.98, float(v.get("speed", 1.12))),
         lang="en-gb" if str(sp).startswith("b") else "en-us",
     )
-    tmp = os.path.join(d, f"_tmp_kokoro_{os.getpid()}.wav")
+    tmp = work_dir / f"_tmp_kokoro_{os.getpid()}.wav"
     write_wav(tmp, np.asarray(a, np.float32), sr)
     pcm = _decode(tmp, SR)
     try:
-        os.remove(tmp)
+        tmp.unlink()
     except OSError:
         pass
     return trim_speech(pcm, SR)
@@ -140,6 +140,10 @@ def _align_whisper_If_available(wav_path: Path, beats: list[dict], sent_spans: l
         from faster_whisper import WhisperModel
     except ImportError:
         return None
+    for env_k in ("HF_HOME", "HUGGINGFACE_HUB_CACHE"):
+        ev = os.environ.get(env_k)
+        if ev and os.path.splitdrive(ev)[0] and not os.path.exists(os.path.splitdrive(ev)[0] + os.sep):
+            os.environ.pop(env_k, None)
     try:
         model = WhisperModel("base.en", device="cpu", compute_type="int8")
         segs, _ = model.transcribe(str(wav_path), word_timestamps=True)
@@ -176,6 +180,16 @@ def build_narration(spec: dict, work_dir: Path) -> tuple[Path, Path]:
     voice_wav = work_dir / "voice.wav"
     words_json = work_dir / "words.json"
 
+    cache_env = os.environ.get("CUTAWAY_AUDIO_CACHE")
+    if cache_env:
+        cdir = Path(cache_env).resolve()
+        c_wav = cdir / f"{spec['id']}.wav"
+        c_wds = cdir / f"{spec['id']}_words.json"
+        if c_wav.exists() and c_wds.exists():
+            write_wav(voice_wav, _decode(c_wav, SR), SR)
+            words_json.write_text(c_wds.read_text(encoding="utf-8"), encoding="utf-8")
+            return voice_wav, words_json
+
     if eng == "files" and v.get("audio_path"):
         src_audio = (spec_dir / v["audio_path"]).resolve()
         pcm = _decode(src_audio, SR)
@@ -198,18 +212,18 @@ def build_narration(spec: dict, work_dir: Path) -> tuple[Path, Path]:
         words_json.write_text(json.dumps(words, indent=2), encoding="utf-8")
         return voice_wav, words_json
 
-    gap_s = 0.24
+    gap_s = 0.16
     gap_pcm = np.zeros(int(gap_s * SR), np.float32)
-    chunks: list[np.ndarray] = [np.zeros(int(0.08 * SR), np.float32)]
+    chunks: list[np.ndarray] = [np.zeros(int(0.05 * SR), np.float32)]
     spans: list[tuple[float, float]] = []
     words_fallback: list[dict] = []
-    cur_t = 0.08
+    cur_t = 0.05
 
     for idx, b in enumerate(beats):
         txt = b["text"].strip()
         pcm_s = None
         if eng == "kokoro":
-            pcm_s = _kokoro_sent(txt, v)
+            pcm_s = _kokoro_sent(txt, v, work_dir)
         elif eng == "piper":
             pcm_s = _piper_sent(txt, v, work_dir)
         elif eng == "sapi":

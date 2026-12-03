@@ -182,11 +182,85 @@ def assemble_video(spec: dict, frames_dir: Path, voice_wav: Path, words_json: Pa
         )
         subprocess.run(cmd, check=True)
 
-    # Export cover + 12-frame contact sheet alongside the MP4
+    # Export designed cover + 12-frame contact sheet alongside the MP4
     cover_jpg = out_mp4.with_name(f"{out_mp4.stem}_cover.jpg")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.4", "-i", str(out_mp4), "-frames:v", "1", "-q:v", "2", str(cover_jpg)], check=True)
+    export_cover(spec, frames_dir, out_mp4, cover_jpg, assets_dir, duration=length, fps=fps, words=words)
     export_contact_sheet(out_mp4, out_mp4.with_name(f"{out_mp4.stem}_contact.jpg"), duration=length)
     return out_mp4
+
+
+def export_cover(
+    spec: dict,
+    frames_dir: Path | None,
+    mp4_path: Path,
+    out_jpg: Path,
+    assets_dir: Path,
+    duration: float,
+    fps: int = 30,
+    words: list[dict] | None = None,
+) -> None:
+    """Renders a designed 9:16 cover from the y=0 cutaway reveal frame with bold title typography."""
+    target_t = max(2.0, min(duration - 1.0, duration * 0.44))
+    im: Image.Image | None = None
+    if frames_dir is not None and frames_dir.exists():
+        f_idx = max(1, int(round(target_t * fps)))
+        raw_f = frames_dir / f"f_{f_idx:04d}.jpg"
+        if raw_f.exists():
+            im = Image.open(raw_f).convert("RGB")
+
+    if im is None:
+        # Pick a subtitle-free timestamp (the dramatic final cutaway cliffhanger tail has zero burned-in ASS text)
+        best_t = max(0.2, duration - 0.08)
+        with tempfile.TemporaryDirectory(prefix="cutaway3d_cov_") as td:
+            fp = Path(td) / "cov.jpg"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{best_t:.2f}", "-i", str(mp4_path), "-frames:v", "1", "-q:v", "2", str(fp)], check=True)
+            im = Image.open(fp).convert("RGB")
+
+    w, h = im.size
+    # Subtle top readability scrim (clean cinema vignette, never a colored gradient)
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    odr = ImageDraw.Draw(overlay)
+    band_h = int(h * 0.28)
+    for py in range(band_h):
+        alpha = int(155 * (1.0 - py / band_h) ** 1.6)
+        odr.line([(0, py), (w, py)], fill=(12, 12, 16, alpha))
+    im = Image.alpha_composite(im.convert("RGBA"), overlay).convert("RGB")
+
+    dr = ImageDraw.Draw(im)
+    font_path = assets_dir / "Montserrat-ExtraBold.ttf"
+    raw_title = (spec.get("title") or spec.get("id", "CUTAWAY HIDEOUT").replace("-", " ")).strip().upper()
+    # Keep cover punchy (2-4 words per line inside safe horizontal margins)
+    toks = raw_title.split()
+    lines: list[str] = []
+    cur: list[str] = []
+    for tk in toks:
+        cur.append(tk)
+        if len(" ".join(cur)) >= 14 or len(cur) >= 3:
+            lines.append(" ".join(cur))
+            cur = []
+    if cur:
+        lines.append(" ".join(cur))
+    lines = lines[:3]
+
+    max_tw = int(w * 0.84)
+    chosen_font: ImageFont.FreeTypeFont | ImageFont.ImageFont = ImageFont.load_default()
+    for sz in range(96, 46, -4):
+        f_try = ImageFont.truetype(str(font_path), sz) if font_path.exists() else ImageFont.load_default()
+        widest = max((dr.textbbox((0, 0), ln, font=f_try, stroke_width=8)[2] for ln in lines), default=0)
+        if widest <= max_tw:
+            chosen_font = f_try
+            break
+
+    y_cur = int(h * 0.065)
+    for li, ln in enumerate(lines):
+        bb = dr.textbbox((0, 0), ln, font=chosen_font, stroke_width=8)
+        tw = bb[2] - bb[0]
+        th = bb[3] - bb[1]
+        fill_col = (255, 212, 0) if li == len(lines) - 1 else (255, 255, 255)
+        dr.text(((w - tw) // 2, y_cur), ln, font=chosen_font, fill=fill_col, stroke_width=8, stroke_fill=(12, 12, 16))
+        y_cur += th + 18
+
+    im.save(out_jpg, quality=92)
 
 
 def export_contact_sheet(mp4_path: Path, out_jpg: Path, duration: float, cols: int = 4, rows: int = 3) -> None:

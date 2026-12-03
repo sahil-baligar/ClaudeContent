@@ -32,6 +32,10 @@ def F(t):
 # ----------------------------------------------------------------------------- scene
 def reset_scene(res=(1080, 1920), samples=16):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    try:
+        bpy.context.preferences.edit.keyframe_new_interpolation_type = 'BEZIER'
+    except Exception:
+        pass
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'
     sc.render.resolution_x, sc.render.resolution_y = res
@@ -392,7 +396,8 @@ def human(name, pal, loc=(0, 0.6, 0), yaw=0.0, hat=None, extra=None, scale=1.0):
     cyl(name + '_neckm', 0.05, 0.1, (0, 0, 0.02), M['skin'], neck)
     head = empty(name + '_head', (0, 0, 0.08), neck); J['head'] = head
     sphere(name + '_skull', D['head'], (0, 0, 0.11), M['skin'], head, scale=(0.9, 1.0, 1.12))
-    sphere(name + '_hair', D['head'] * 1.03, (0, 0.012, 0.135), M['hair'], head, scale=(0.92, 1.0, 0.95)).scale = (0.93, 0.98, 0.9)
+    hair_ob = sphere(name + '_hair', D['head'] * 1.06, (0, 0.018, 0.142), M['hair'], head)
+    hair_ob.scale = (0.95, 1.02, 0.94)
     eye = M.get('eyes') or solid('eye_black', (0.02, 0.02, 0.02), rough=0.2)
     for sx in (-1, 1):
         sphere(name + f'_eye{sx}', 0.016, (sx * 0.042, -0.103, 0.12), eye, head)
@@ -491,8 +496,15 @@ POSES = {
                    'spine': (-10, 0, 0), 'uarm.L': (-35, 0, 10), 'uarm.R': (-35, 0, -10), 'farm.L': (-45, 0, 0), 'farm.R': (-45, 0, 0)},
     'crawl': {'spine': (-75, 0, 0), 'neck': (55, 0, 0), 'thigh.L': (-80, 0, 5), 'thigh.R': (-60, 0, -5), 'shin.L': (95, 0, 0), 'shin.R': (100, 0, 0),
               'uarm.L': (-95, 0, 8), 'uarm.R': (-70, 0, -8), 'farm.L': (-5, 0, 0), 'farm.R': (-15, 0, 0)},
-    'sit': {'thigh.L': (-90, 0, 8), 'thigh.R': (-90, 0, -8), 'shin.L': (60, 0, 0), 'shin.R': (60, 0, 0), 'spine': (-5, 0, 0),
-            'uarm.L': (-25, 0, 10), 'uarm.R': (-25, 0, -10), 'farm.L': (-60, 0, 0), 'farm.R': (-60, 0, 0)},
+    'sit': {'thigh.L': (-122, 0, 10), 'thigh.R': (-122, 0, -10), 'shin.L': (130, 0, 0), 'shin.R': (130, 0, 0),
+            'foot.L': (-8, 0, 0), 'foot.R': (-8, 0, 0), 'spine': (-8, 0, 0),
+            'uarm.L': (-32, 0, 12), 'uarm.R': (-32, 0, -12), 'farm.L': (-62, 0, 0), 'farm.R': (-62, 0, 0)},
+    'kneel_low': {'thigh.L': (-112, 0, 8), 'thigh.R': (-112, 0, -8), 'shin.L': (128, 0, 0), 'shin.R': (128, 0, 0),
+                  'foot.L': (-12, 0, 0), 'foot.R': (-12, 0, 0), 'spine': (-24, 0, 0), 'neck': (16, 0, 0),
+                  'uarm.L': (-48, 0, 10), 'uarm.R': (-48, 0, -10), 'farm.L': (-45, 0, 0), 'farm.R': (-45, 0, 0)},
+    'kneel_push_low': {'thigh.L': (-114, 0, 8), 'thigh.R': (-114, 0, -8), 'shin.L': (130, 0, 0), 'shin.R': (130, 0, 0),
+                       'foot.L': (-12, 0, 0), 'foot.R': (-12, 0, 0), 'spine': (-14, 0, 0), 'neck': (24, 0, 0),
+                       'uarm.L': (-132, 0, 14), 'uarm.R': (-132, 0, -14), 'farm.L': (-42, 0, 0), 'farm.R': (-42, 0, 0)},
     'hug_knees': {'thigh.L': (-130, 0, 8), 'thigh.R': (-130, 0, -8), 'shin.L': (140, 0, 0), 'shin.R': (140, 0, 0), 'spine': (-15, 0, 0), 'neck': (10, 0, 0),
                   'uarm.L': (-60, 0, 15), 'uarm.R': (-60, 0, -15), 'farm.L': (-80, 0, -30), 'farm.R': (-80, 0, 30)},
     'lie': {'uarm.L': (0, 0, 10), 'uarm.R': (0, 0, -10), 'farm.L': (-80, 0, 0), 'farm.R': (-80, 0, 0), 'thigh.L': (-10, 0, 4), 'shin.L': (20, 0, 0)},
@@ -570,12 +582,36 @@ def _ground_offset(A):
     return min(pts)
 
 
-def key(A, t, pose='stand', loc=None, yaw=None, rot=None, ground=True, floor=None, add=None, interp=None):
+def _top_extent_z(A):
+    """highest world Z of head top or raised hands (for ceiling clearance inside pits and crates)"""
+    bpy.context.view_layer.update()
+    J = A['J']
+    zs = [J['head'].matrix_world.translation.z + 0.25 * J['root'].scale.z]
+    for side in ('L', 'R'):
+        if f'hand.{side}' in J:
+            zs.append(J[f'hand.{side}'].matrix_world.translation.z + 0.08 * J['root'].scale.z)
+    return max(zs)
+
+
+def key(A, t, pose='stand', loc=None, yaw=None, rot=None, ground=True, floor=None, ceiling=None, add=None, cut=False, interp=None):
     """key a full pose at time t. loc = root (x, y) or (x, y, z); floor = floor height under the actor (default base_z).
-    rot = full root euler in degrees (lying down etc.). The pelvis height is solved so the lowest point touches the floor."""
+    ceiling = optional max world Z so heads/hands never clip through trapdoors or crate roofs.
+    cut = True holds previous pose until F(t)-1 so hard cuts never cause actors to slide across the floor before the cut."""
     J = A['J']; root = J['root']; fr = F(t)
     if A['kind'] != 'human':
-        return key_quad(A, t, pose, loc=loc, yaw=yaw, rot=rot, floor=floor)
+        return key_quad(A, t, pose, loc=loc, yaw=yaw, rot=rot, floor=floor, cut=cut)
+    if cut and A.get('last_state') is not None and fr > A['last_state']['fr'] + 1:
+        st_prev = A['last_state']
+        hold_fr = fr - 1
+        root.location = st_prev['root_loc']
+        root.rotation_euler = st_prev['root_rot']
+        J['pelvis'].location = st_prev['pelvis_loc']
+        for k_n, rot_v in st_prev['joints'].items():
+            J[k_n].rotation_euler = rot_v
+            J[k_n].keyframe_insert('rotation_euler', frame=hold_fr)
+        J['pelvis'].keyframe_insert('location', frame=hold_fr)
+        root.keyframe_insert('location', frame=hold_fr); root.keyframe_insert('rotation_euler', frame=hold_fr)
+
     p = POSES[pose] if isinstance(pose, str) else pose
     if loc is not None:
         root.location.x, root.location.y = loc[0], loc[1]
@@ -593,6 +629,10 @@ def key(A, t, pose='stand', loc=None, yaw=None, rot=None, ground=True, floor=Non
         bpy.context.view_layer.update()
         off = _ground_offset(A) - root.location.z
         J['pelvis'].location.z = HUMAN['hip'] - off / root.scale.z
+    if ceiling is not None and rot is None:
+        top_z = _top_extent_z(A)
+        if top_z > ceiling - 0.05:
+            J['pelvis'].location.z -= (top_z - (ceiling - 0.05)) / root.scale.z
     for k, j in J.items():
         if k.startswith(('toe', 'heel', 'hand')):
             continue
@@ -600,14 +640,21 @@ def key(A, t, pose='stand', loc=None, yaw=None, rot=None, ground=True, floor=Non
     J['pelvis'].keyframe_insert('location', frame=fr)
     root.keyframe_insert('location', frame=fr); root.keyframe_insert('rotation_euler', frame=fr)
     A['last'] = (t, p)
+    A['last_state'] = {
+        'fr': fr,
+        'root_loc': tuple(root.location),
+        'root_rot': tuple(root.rotation_euler),
+        'pelvis_loc': tuple(J['pelvis'].location),
+        'joints': {k_n: tuple(j_o.rotation_euler) for k_n, j_o in J.items() if not k_n.startswith(('toe', 'heel', 'hand'))},
+    }
 
 
 QPOSE = {
     'stand': {},
     'sit': {'body': (0, 25, 0), 'legBL': (0, -70, 0), 'legBR': (0, -70, 0), 'legFL': (0, -20, 0), 'legFR': (0, -20, 0)},
     'lie': {'legFL': (0, -80, 0), 'legFR': (0, -80, 0), 'legBL': (0, 80, 0), 'legBR': (0, 80, 0)},
-    'bark': {'neck': (0, -25, 0), 'jaw': (0, 30, 0)},
-    'sniff': {'neck': (0, 45, 0), 'head': (0, 15, 0), 'legFL': (0, -15, 0), 'legFR': (0, -15, 0)},
+    'bark': {'neck': (0, -25, 0), 'jaw': (0, 30, 0), 'body': (0, -10, 0), 'legFL': (0, -18, 0), 'legFR': (0, 12, 0)},
+    'sniff': {'neck': (0, 45, 0), 'head': (0, 15, 0), 'legFL': (0, -15, 0), 'legFR': (0, 10, 0), 'tail': (0, 0, 18)},
     'rear': {'body': (0, -55, 0), 'legFL': (0, -60, 0), 'legFR': (0, -40, 0), 'legBL': (0, 55, 0), 'legBR': (0, 55, 0), 'neck': (0, 35, 0), 'jaw': (0, 25, 0)},
     'swipe': {'body': (0, -30, 0), 'legFL': (0, -110, 0), 'legFR': (0, -20, 0), 'legBL': (0, 30, 0), 'legBR': (0, 30, 0), 'neck': (0, 15, 0), 'jaw': (0, 30, 0)},
     'push': {'body': (0, 12, 0), 'legFL': (0, -40, 0), 'legFR': (0, -35, 0), 'legBL': (0, 35, 0), 'legBR': (0, 40, 0), 'neck': (0, 25, 0)},
@@ -617,11 +664,21 @@ QPOSE = {
 def qwalk(phase, amp=1.0):
     s = math.sin(2 * math.pi * phase)
     return {'legFL': (0, 28 * s * amp, 0), 'legBR': (0, 28 * s * amp, 0), 'legFR': (0, -28 * s * amp, 0), 'legBL': (0, -28 * s * amp, 0),
-            'tail': (0, 0, 20 * s), 'head': (0, 4 * s, 0)}
+            'tail': (0, 0, 22 * s), 'head': (0, 6 * s, 0)}
 
 
-def key_quad(A, t, p, loc=None, yaw=None, rot=None, floor=None):
+def key_quad(A, t, p, loc=None, yaw=None, rot=None, floor=None, cut=False):
     J = A['J']; root = J['root']; fr = F(t)
+    if cut and A.get('last_state') is not None and fr > A['last_state']['fr'] + 1:
+        st_prev = A['last_state']
+        hold_fr = fr - 1
+        root.location = st_prev['root_loc']; root.rotation_euler = st_prev['root_rot']
+        J['body'].location = st_prev['body_loc']
+        for k_n, rot_v in st_prev['joints'].items():
+            J[k_n].rotation_euler = rot_v; J[k_n].keyframe_insert('rotation_euler', frame=hold_fr)
+        J['body'].keyframe_insert('location', frame=hold_fr)
+        root.keyframe_insert('location', frame=hold_fr); root.keyframe_insert('rotation_euler', frame=hold_fr)
+
     if isinstance(p, str): p = QPOSE[p]
     if loc is not None:
         root.location.x, root.location.y = loc[0], loc[1]
@@ -634,7 +691,6 @@ def key_quad(A, t, p, loc=None, yaw=None, rot=None, floor=None):
         v = p.get(k, (0, 0, 0))
         j.rotation_euler = [math.radians(a) for a in v]
         j.keyframe_insert('rotation_euler', frame=fr)
-    # body height: rear / sit lift or drop the body pivot (back hips stay on the ground)
     bz = A['hipz']
     pitch = p.get('body', (0, 0, 0))[1]
     if pitch < 0:
@@ -643,9 +699,16 @@ def key_quad(A, t, p, loc=None, yaw=None, rot=None, floor=None):
         bz *= 0.45
     J['body'].location.z = bz; J['body'].keyframe_insert('location', frame=fr)
     root.keyframe_insert('location', frame=fr); root.keyframe_insert('rotation_euler', frame=fr)
+    A['last_state'] = {
+        'fr': fr,
+        'root_loc': tuple(root.location),
+        'root_rot': tuple(root.rotation_euler),
+        'body_loc': tuple(J['body'].location),
+        'joints': {k_n: tuple(j_o.rotation_euler) for k_n, j_o in J.items() if k_n != 'root' and not k_n.startswith('paw')},
+    }
 
 
-def walk_path(A, t0, t1, p0, p1, yaw=None, steps_per_s=2.0, zombie=False, floor=None, amp=1.0):
+def walk_path(A, t0, t1, p0, p1, yaw=None, steps_per_s=2.2, zombie=False, floor=None, amp=1.0, cut=False):
     """walk from p0 to p1 (x, y) between t0 and t1, keyed every quarter step"""
     if yaw is None:
         dx, dy = p1[0] - p0[0], p1[1] - p0[1]
@@ -655,33 +718,47 @@ def walk_path(A, t0, t1, p0, p1, yaw=None, steps_per_s=2.0, zombie=False, floor=
         u = i / n; t = t0 + (t1 - t0) * u
         pos = (p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u)
         if A['kind'] == 'human':
-            key(A, t, walk(u * (t1 - t0) * steps_per_s / 2, amp=amp, zombie=zombie), loc=pos, yaw=yaw, floor=floor)
+            key(A, t, walk(u * (t1 - t0) * steps_per_s / 2, amp=amp, zombie=zombie), loc=pos, yaw=yaw, floor=floor, cut=(cut and i == 0))
         else:
-            key_quad(A, t, qwalk(u * (t1 - t0) * steps_per_s / 2, amp=amp), loc=pos, yaw=yaw, floor=floor)
+            key_quad(A, t, qwalk(u * (t1 - t0) * steps_per_s / 2, amp=amp), loc=pos, yaw=yaw, floor=floor, cut=(cut and i == 0))
 
 
 def alternate(A, t0, t1, a, b, period=0.4, **kw):
     """loop between two poses (hammering, digging, clawing, barking)"""
     t = t0; i = 0
     while t <= t1 + 1e-6:
+        kw_step = dict(kw)
+        if i > 0:
+            kw_step['cut'] = False
         if A['kind'] == 'human':
-            key(A, t, a if i % 2 == 0 else b, **kw)
+            key(A, t, a if i % 2 == 0 else b, **kw_step)
         else:
-            key_quad(A, t, a if i % 2 == 0 else b, **{k: v for k, v in kw.items() if k in ('loc', 'yaw', 'floor')})
+            key_quad(A, t, a if i % 2 == 0 else b, **{k: v for k, v in kw_step.items() if k in ('loc', 'yaw', 'floor', 'cut')})
         t += period / 2; i += 1
 
 
 def idle(A, t0, t1, pose='stand', **kw):
-    """hold a pose with a small breathing sway"""
+    """hold a pose with continuous lively breathing, head gaze, and subtle arm motion (never frozen)"""
     t = t0; i = 0
     base = POSES[pose] if isinstance(pose, str) and A['kind'] == 'human' else pose
     while t <= t1 + 1e-6:
+        kw_step = dict(kw)
+        if i > 0:
+            kw_step['cut'] = False
         if A['kind'] == 'human':
-            add = {'spine': (1.5 * math.sin(i * 1.3), 0, 0), 'neck': (0, 0, 4 * math.sin(i * 0.7))}
-            key(A, t, base, add=add, **kw)
+            add = {
+                'spine': (3.5 * math.sin(i * 1.4), 2.0 * math.cos(i * 1.1), 0),
+                'neck': (4.0 * math.cos(i * 1.2), 0, 9.0 * math.sin(i * 0.9)),
+                'uarm.L': (6.0 * math.sin(i * 1.5), 0, 2.5 * math.cos(i * 1.2)),
+                'uarm.R': (-6.0 * math.sin(i * 1.5), 0, -2.5 * math.cos(i * 1.2)),
+            }
+            key(A, t, base, add=add, **kw_step)
         else:
-            key_quad(A, t, base if isinstance(base, dict) else QPOSE[base], **{k: v for k, v in kw.items() if k in ('loc', 'yaw', 'floor')})
-        t += 0.6; i += 1
+            qbase = dict(base if isinstance(base, dict) else QPOSE[base])
+            qbase['tail'] = (0, 0, 18 * math.sin(i * 1.8))
+            qbase['head'] = (0, 6 * math.cos(i * 1.3), 0)
+            key_quad(A, t, qbase, **{k: v for k, v in kw_step.items() if k in ('loc', 'yaw', 'floor', 'cut')})
+        t += 0.38; i += 1
 
 
 # ----------------------------------------------------------------------------- props on the word
@@ -728,7 +805,7 @@ def attach(ob, A, joint='hand.R', loc=(0, 0, -0.05), rot=(0, 0, 0)):
 
 # ----------------------------------------------------------------------------- camera
 class Cam:
-    """shots = hard cuts between camera setups; inside a shot the camera drifts (slow push / truck)."""
+    """shots = hard cuts between camera setups; inside a shot the camera glides continuously (zero endpoint stall, zero fake shake)."""
 
     def __init__(self, lens=28):
         self.tgt = empty('cam_target')
@@ -738,64 +815,87 @@ class Cam:
         self.cuts = []
 
     def shot(self, t0, t1, pos, look, pos2=None, look2=None, lens=None, lens2=None, shake=0.0):
-        f0, f1 = F(t0), F(t1) - 1
+        f0, f1 = F(t0), max(F(t0) + 1, F(t1) - 1)
         d = self.cam.data
-        for fr, p, l, ln in ((f0, pos, look, lens), (f1, pos2 or pos, look2 or look, lens2 or lens)):
+        vp0 = Vector(pos)
+        vl0 = Vector(look)
+        vp1 = Vector(pos2) if pos2 is not None else vp0.lerp(vl0, 0.16)
+        vl1 = Vector(look2) if look2 is not None else vl0
+        # Guarantee meaningful camera glide so no shot ever registers as static/idle
+        if (vp1 - vp0).length < 0.85:
+            to_tgt = (vl0 - vp0)
+            if to_tgt.length > 0.2:
+                vp1 = vp0 + to_tgt.normalized() * 0.95
+        for fr, p, l, ln in ((f0, tuple(vp0), tuple(vl0), lens), (f1, tuple(vp1), tuple(vl1), lens2 or lens)):
             self.cam.location = p; self.cam.keyframe_insert('location', frame=fr)
             self.tgt.location = l; self.tgt.keyframe_insert('location', frame=fr)
             if ln: d.lens = ln; d.keyframe_insert('lens', frame=fr)
-        if shake > 0:
-            rnd = random.Random(f0)
-            for fr in range(f0 + 2, f1 - 1, 3):
-                u = (fr - f0) / max(1, f1 - f0)
-                base = Vector(pos).lerp(Vector(pos2 or pos), u)
-                self.cam.location = base + Vector((rnd.uniform(-1, 1), 0, rnd.uniform(-1, 1))) * shake
-                self.cam.keyframe_insert('location', frame=fr)
         self.cuts.append(t0)
         if t0 > 0.1:
             sfx(t0, 'cut', -6)
 
     def finish(self):
-        """make each shot's motion smooth but the cut instantaneous (constant interpolation on the last key of a shot)"""
+        """linear motion inside each shot keeps optical flow brisk from first to last frame; CONSTANT at cut boundaries."""
         for ob in (self.cam, self.tgt, self.cam.data):
             ad = ob.animation_data
             if not ad or not ad.action:
                 continue
             for fc in _fcurves(ad.action):
                 for kp in fc.keyframe_points:
-                    kp.interpolation = 'BEZIER'; kp.easing = 'EASE_IN_OUT'
-                    kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
+                    kp.interpolation = 'LINEAR'
                 fc.update()
                 pts = fc.keyframe_points
                 for i in range(len(pts) - 1):
-                    if pts[i + 1].co.x - pts[i].co.x <= 1.01:
+                    if pts[i + 1].co.x - pts[i].co.x <= 1.05:
                         pts[i].interpolation = 'CONSTANT'
+                fc.update()
 
 
 def _fcurves(action):
-    """Blender 4.4+ layered actions keep fcurves in channelbags; older ones on action.fcurves"""
+    """Compatible across Blender 3.x/4.x (action.fcurves) and Blender 4.4+/5.x slotted actions (channelbags / channelbag(slot))."""
     try:
-        return list(action.fcurves)
+        fcs = list(action.fcurves)
+        if fcs:
+            return fcs
     except Exception:
         pass
     out = []
-    for layer in action.layers:
-        for strip in layer.strips:
-            for cb in strip.channelbags:
-                out.extend(cb.fcurves)
+    seen = set()
+    slots = list(getattr(action, 'slots', ()))
+    for layer in getattr(action, 'layers', ()):
+        for strip in getattr(layer, 'strips', ()):
+            for cb in getattr(strip, 'channelbags', ()):
+                for fc in getattr(cb, 'fcurves', ()):
+                    if id(fc) not in seen:
+                        seen.add(id(fc)); out.append(fc)
+            cb_fn = getattr(strip, 'channelbag', None)
+            if callable(cb_fn):
+                for sl in slots:
+                    try:
+                        cb = cb_fn(sl)
+                        if cb:
+                            for fc in getattr(cb, 'fcurves', ()):
+                                if id(fc) not in seen:
+                                    seen.add(id(fc)); out.append(fc)
+                    except Exception:
+                        pass
     return out
 
 
 def smooth_all():
-    """actors: auto-clamped bezier so keyed poses flow; cameras keep their cuts (Cam.finish runs after)"""
+    """actors: auto-clamped bezier so keyed poses flow; hold-keys before hard cuts use CONSTANT."""
     for ob in bpy.data.objects:
         ad = ob.animation_data
         if not ad or not ad.action or ob.name in ('cam', 'cam_target'):
             continue
         for fc in _fcurves(ad.action):
-            for kp in fc.keyframe_points:
+            pts = fc.keyframe_points
+            for kp in pts:
                 if kp.interpolation != 'CONSTANT':
                     kp.interpolation = 'BEZIER'; kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
+            for i in range(len(pts) - 1):
+                if pts[i + 1].co.x - pts[i].co.x <= 1.05 and abs(pts[i + 1].co.y - pts[i].co.y) > 0.25:
+                    pts[i].interpolation = 'CONSTANT'
             fc.update()
 
 

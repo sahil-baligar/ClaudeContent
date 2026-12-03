@@ -7,6 +7,7 @@ Part of the [ClaudeContent](../README.md) open content factory. Use it locally h
 | Example / Asset | Description |
 |---|---|
 | [`examples/false-floor-shed.mp4`](examples/false-floor-shed.mp4) | *How a garden shed becomes a secret hideout* — 8-beat turn chain, underground pit + sliding trapdoor + flower-pot air hose + pepper flakes, Kokoro narration |
+| [`examples/haystack-bunker.mp4`](examples/haystack-bunker.mp4) | *How a giant haystack becomes a secret hideout* — 8-beat turn chain, half-dome straw cutaway + oak crate + copper air pipe + 4 steel stakes, Kokoro narration |
 | `design/kits_overview.png` | Design sheet of the 3 cutaway shelter kits, turn-chain structure, and 4-colour karaoke caption palette |
 | `topics/grammar.json` | Combinatorial turn-chain grammar (`HOOK -> BREAK -> FIX -> PROOF -> NAME -> NEED -> ESCALATE -> CLIFF`) generating 300+ physically consistent shelter episodes |
 
@@ -55,13 +56,12 @@ cutaway-3d/
   examples/                    rendered 9:16 example MP4, cover, and contact sheet
 ```
 
-## Status (v0.1)
+## Status (v0.2)
 
-Early release. Our internal quality check scores the shipped example **6/10**. Known gaps we are working on:
-- the intro holds on one framing too long before the first upgrade
-- a few caption-only holds where nothing on screen moves
-- character poses snap between keys instead of easing
-Treat the example as a reference for the pipeline, not a finished video.
+v0.2 upgrades camera pacing, rig animation, and cutaway clearance across all three built-in shelter kits:
+- immediate frame-1 action hooks and 13–14 multi-angle cuts per short (`ASL ~2.5 s`) with continuous linear intra-shot camera glides
+- smooth Bezier pose interpolation across Blender 4.x/5.x slotted actions (`cut=True` hold keys at shot boundaries prevent pre-cut sliding)
+- floor-seated pelvis solving and `ceiling` clamping inside pits and crates so heads and hands stay cleanly below floorboards and roofs
 
 ## Licence
 

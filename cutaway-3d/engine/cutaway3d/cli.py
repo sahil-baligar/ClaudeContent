@@ -57,6 +57,18 @@ def cmd_kits(_args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_tts(args: argparse.Namespace) -> int:
+    spec = load_spec(args.spec)
+    out_dir = Path(args.out).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="cutaway3d_tts_") as td:
+        vw, wj = build_narration(spec, Path(td))
+        shutil.copy2(vw, out_dir / f"{spec['id']}.wav")
+        shutil.copy2(wj, out_dir / f"{spec['id']}_words.json")
+    print(f"Synthesized {spec['id']} narration + word timestamps to {out_dir}")
+    return 0
+
+
 def cmd_stills(args: argparse.Namespace) -> int:
     spec = load_spec(args.spec)
     blender = _find_blender()
@@ -135,6 +147,11 @@ def main(argv: list[str] | None = None) -> int:
 
     p_kits = sub.add_parser("kits", help="List built-in shelter kits and casts")
     p_kits.set_defaults(func=cmd_kits)
+
+    p_tts = sub.add_parser("tts", help="Pre-synthesize voice WAV and aligned word timestamps for distributed rendering")
+    p_tts.add_argument("spec")
+    p_tts.add_argument("--out", required=True)
+    p_tts.set_defaults(func=cmd_tts)
 
     p_st = sub.add_parser("stills", help="Render 50%%-scale beat stills at comma-separated seconds")
     p_st.add_argument("spec")
